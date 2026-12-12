@@ -381,8 +381,8 @@ const show = id => {
   for (const x of Object.keys(notes)) if (!x.startsWith("class|") && !live.has(x)) delete notes[x];
   save(); saveNotes();
   if (PARENT) {
-    document.title = "Homework: both kids";
-    document.getElementById("kids").innerHTML = KIDS.map(x => `<button data-kid="${esc(x.id)}" aria-selected="${x.id === k.id}">${esc(x.name)}<span>${esc(x.overdue.length)} missing</span></button>`).join("");
+    document.title = KIDS.length > 1 ? "Homework: all kids" : `Homework: ${k.name}`;
+    document.getElementById("kids").innerHTML = KIDS.length < 2 ? "" : KIDS.map(x => `<button data-kid="${esc(x.id)}" aria-selected="${x.id === k.id}">${esc(x.name)}<span>${esc(x.overdue.length)} missing</span></button>`).join("");
     document.getElementById("hi").textContent = k.name;
     store("hw-kid", {id: k.id});
   } else {
@@ -400,7 +400,7 @@ const show = id => {
   // Bring in checkmarks and notes made on the other devices (see board/sync.js).
   if (window.HWSYNC) HWSYNC.pull(k.id, (id, d, n) => { if (k.id !== id) return; done = d; notes = n; if (!editing.size) { drawMissing(); drawNext(); } });
   const upd = new Date(k.asOf || DATA.asOf);
-  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? "Checkmarks and notes are shared with the kids' phones." : "Checkmarks and notes are shared with your parent's page.") : ""}`;
+  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : ""}`;
   // Parent page only: a small link back to where this app came from.
   if (PARENT) { const a = document.createElement("a"); a.href = "https://github.com/ncurls42/homework-public"; a.textContent = "Where this app came from"; a.className = "mail"; a.target = "_blank"; a.rel = "noopener"; const m = document.createElement("a"); m.href = "https://nearlynicole.com"; m.textContent = "nearlynicole.com"; m.className = "mail"; m.target = "_blank"; m.rel = "noopener"; document.getElementById("foot").append(document.createElement("br"), a, " · Made with love by ", m); }
   balance();

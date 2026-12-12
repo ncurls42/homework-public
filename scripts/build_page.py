@@ -17,10 +17,14 @@ from pathlib import Path
 data = json.loads(Path("data.json").read_text())
 # Optional nicknames, e.g. {"Samantha": "Sam"}. See board/names.example.json.
 names = json.loads(Path("board/names.json").read_text()) if Path("board/names.json").exists() else {}
+seen = set()
 for kid in data["kids"]:
     kid["file"] = kid["name"].lower()  # file name stays the same even if the nickname changes
     kid["name"] = names.get(kid["name"], kid["name"])
-    kid["id"] = re.sub(r"[^a-z0-9]+", "-", kid["name"].lower()).strip("-") or "kid"  # don't put school ID numbers on a shareable page
+    kid["id"] = re.sub(r"[^a-z0-9]+", "-", kid["name"].lower()).strip("-") or "kid"
+    if kid["id"] in seen or kid["id"] == "index":  # two kids with the same name? number them
+        kid["id"] += f"-{len(seen) + 1}"
+    seen.add(kid["id"])  # don't put school ID numbers on a shareable page
     kid["asOf"] = data["asOf"]
 
 
