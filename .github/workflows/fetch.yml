@@ -1,0 +1,55 @@
+name: Fetch homework and grades
+
+on:
+  schedule:
+    - cron: "0 11 * * *"   # every day, 4 AM Denver time (winter)
+  workflow_dispatch:        # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write
+
+jobs:
+  fetch:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      # Summer pause: from the date in board/pause_from.txt on, the daily run does
+      # nothing (no fetch, no commit). To restart, change the date or empty that file.
+      # Pressing "Run workflow" by hand still runs it.
+      - name: Check for summer pause
+        id: pause
+        run: |
+          from=$(tr -d '[:space:]' < board/pause_from.txt 2>/dev/null || true)
+          today=$(TZ=America/Denver date +%F)
+          if [ -n "$from" ] && [[ ! "$today" < "$from" ]] && [ "${{ github.event_name }}" = "schedule" ]; then
+            echo "Paused since $from. Skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+      - if: steps.pause.outputs.skip != 'true'
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - if: steps.pause.outputs.skip != 'true'
+        run: pip install requests==2.32.3
+      - if: steps.pause.outputs.skip != 'true'
+        name: Fetch from Infinite Campus
+        env:
+          # Boulder Valley (BVSD) settings. Another district? Change these two lines.
+          IC_BASE_URL: https://bvsd.infinitecampus.org
+          IC_APP_NAME: boulder
+          # Your own parent login, saved as GitHub secrets (see README step 2).
+          IC_USERNAME: ${{ secrets.IC_USERNAME }}
+          IC_PASSWORD: ${{ secrets.IC_PASSWORD }}
+        run: python scripts/fetch_ic.py
+      - if: steps.pause.outputs.skip != 'true'
+        name: Build the pages
+        run: python scripts/build_page.py
+      - if: steps.pause.outputs.skip != 'true'
+        name: Save the new pages
+        run: |
+          # Commit as the repository owner (their private GitHub no-reply address) so
+          # Vercel's free plan accepts the daily update and republishes the pages.
+          git config user.name "${{ github.repository_owner }}"
+          git config user.email "${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com"
+          git add -A public board/site_path.txt board/sync_tokens.json
+          git diff --cached --quiet || git commit -m "Daily homework and grades update"
+          git push

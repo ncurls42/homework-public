@@ -1,0 +1,76 @@
+# Homework pages for BVSD families
+
+A small website that shows each of your kids what is **missing**, what is **due soon**, and their **grades**, straight from Infinite Campus (which also includes Schoology work). It updates itself every morning.
+
+You get one page per kid for their phone, plus a parent page with everyone. Checkmarks and notes sync between the kids' phones and your page.
+
+<img src="docs/sample-phone.png" alt="Example kid page on a phone" width="300">
+
+*(Example with made-up data.)*
+
+![The 5 steps](docs/steps.png)
+
+**Before you start:** you need a free [GitHub](https://github.com/signup) account, your Infinite Campus **parent** login, and about 15 minutes. Vercel lets you sign up with your GitHub account in step 1.
+
+---
+
+## Step 1. Press Deploy 🚀
+
+[![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fncurls42%2Fhomework-public&project-name=homework&repository-name=homework&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22private%22%7D%5D)
+
+1. Press the button above and sign in to Vercel **with GitHub**.
+2. Pick a name for your copy. **Keep the repository Private** (your kids' grades will be saved there).
+3. When it offers to create **Blob storage**, say yes (this is where checkmarks and notes are kept).
+4. Press **Deploy** and wait for the confetti. 🎉
+
+This made three things, all yours: a private copy of this code on GitHub, a website on Vercel, and a little storage box.
+
+## Step 2. Add your Infinite Campus login 🔑
+
+Your password goes into GitHub's locked **secrets**. Nobody can read it back, not even you, and it is never shown on a page.
+
+1. Open **your new copy** on GitHub (github.com → your profile → Repositories).
+2. Go to **Settings → Secrets and variables → Actions**.
+3. Press **New repository secret** and add these two:
+
+| Name | Value |
+|---|---|
+| `IC_USERNAME` | your Infinite Campus parent username |
+| `IC_PASSWORD` | your Infinite Campus parent password |
+
+## Step 3. Run it once ▶️
+
+1. Open the **Actions** tab of your copy. If GitHub asks, press the green button to turn workflows on.
+2. Click **Fetch homework and grades** on the left, then **Run workflow**.
+3. Wait about a minute for the green check ✅.
+
+From now on it runs by itself every morning around 4 AM.
+
+## Step 4. Get your links 🔗
+
+1. Click the finished run. The summary lists your pages, like
+   `/3f9c1a2b7d4e8f60/` (parent) and `/3f9c1a2b7d4e8f60/sam.html` (one per kid).
+2. Find your website address in Vercel (your project → **Visit**), for example `https://homework-abc.vercel.app`.
+3. Put them together: `https://homework-abc.vercel.app/3f9c1a2b7d4e8f60/sam.html`
+
+The odd-looking folder name is random and made just for you, so nobody can guess your links. The plain website address shows an empty page on purpose.
+
+## Step 5. Put it on the phones 📱
+
+Open each kid's link on their phone, then **Share → Add to Home Screen** (iPhone) or **⋮ → Add to Home screen** (Android). It now opens like an app.
+
+---
+
+## Good to know
+
+- **Nicknames:** pages use each kid's first name from Infinite Campus. To use a nickname instead, create `board/names.json` in your copy like [`board/names.example.json`](board/names.example.json), for example `{"Samantha": "Sam"}`. The kid's link changes to match, so grab the new one from the next run.
+- **Summer break:** the daily update stops from the date in `board/pause_from.txt` (June 1, 2027). Change or empty that file in August to start again. Pressing **Run workflow** by hand always works.
+- **Privacy:** pages tell search engines not to list them. Anyone you give a link to can see that page, so share links only with your family. Attendance shows counts and dates only, never reasons.
+- **Cost:** GitHub and Vercel's free plans cover this.
+- **Another district?** Change `IC_BASE_URL` and `IC_APP_NAME` in `.github/workflows/fetch.yml`.
+
+### Prefer to set it up by hand?
+
+Press **Use this template → Create a new repository** (choose **Private**), add the secrets and run it as in steps 2 and 3, then in Vercel choose **Add New → Project**, import your copy, and add a **Blob** store (access: **Private**) under the project's **Storage** tab.
+
+This is a family project, not an official BVSD or Infinite Campus tool.

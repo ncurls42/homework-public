@@ -1,0 +1,6 @@
+__pycache__/
+node_modules/
+# School data stays out of git except the built pages in public/
+data.json
+raw/
+site/
