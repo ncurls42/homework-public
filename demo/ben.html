@@ -375,8 +375,8 @@ const show = id => {
   for (const x of Object.keys(notes)) if (!x.startsWith("class|") && !live.has(x)) delete notes[x];
   save(); saveNotes();
   if (PARENT) {
-    document.title = "Homework: both kids";
-    document.getElementById("kids").innerHTML = KIDS.map(x => `<button data-kid="${esc(x.id)}" aria-selected="${x.id === k.id}">${esc(x.name)}<span>${esc(x.overdue.length)} missing</span></button>`).join("");
+    document.title = KIDS.length > 1 ? "Homework: all kids" : `Homework: ${k.name}`;
+    document.getElementById("kids").innerHTML = KIDS.length < 2 ? "" : KIDS.map(x => `<button data-kid="${esc(x.id)}" aria-selected="${x.id === k.id}">${esc(x.name)}<span>${esc(x.overdue.length)} missing</span></button>`).join("");
     document.getElementById("hi").textContent = k.name;
     store("hw-kid", {id: k.id});
   } else {
@@ -394,7 +394,7 @@ const show = id => {
   // Bring in checkmarks and notes made on the other devices (see board/sync.js).
   if (window.HWSYNC) HWSYNC.pull(k.id, (id, d, n) => { if (k.id !== id) return; done = d; notes = n; if (!editing.size) { drawMissing(); drawNext(); } });
   const upd = new Date(k.asOf || DATA.asOf);
-  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? "Checkmarks and notes are shared with the kids' phones." : "Checkmarks and notes are shared with your parent's page.") : "Checkmarks and notes only save on this device."}`;
+  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : "Checkmarks and notes only save on this device."}`;
 };
 
 const wrap = document.querySelector(".wrap");

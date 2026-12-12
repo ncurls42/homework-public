@@ -43,6 +43,7 @@ The README has the same steps with pictures; point the parent there.
   writes `data.json`), then `scripts/build_page.py` (fills `board/kid.html`,
   writes `public/<folder>/`), then commits `public/` as the repo owner so
   Vercel's free plan redeploys.
+- Works for any number of students on the parent account (fetch_ic.py loops over all of them; one page + one sync token each; parent page shows kid buttons only when there are 2+). New kids are picked up automatically on the next run.
 - First run creates `board/site_path.txt` (random folder) and
   `board/sync_tokens.json` (one random token per kid). Keep both; changing them
   changes the links.

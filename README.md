@@ -65,6 +65,7 @@ Open each kid's link on their phone, then **Share → Add to Home Screen** (iPho
 
 ## Good to know
 
+- **Any number of kids:** every student on your Infinite Campus parent account gets a page, whether that's 1 or 5. With one kid, the parent page simply skips the kid buttons.
 - **Nicknames:** pages use each kid's first name from Infinite Campus. To use a nickname instead, create `board/names.json` in your copy like [`board/names.example.json`](board/names.example.json), for example `{"Samantha": "Sam"}`. The kid's link changes to match, so grab the new one from the next run.
 - **Summer break:** the daily update stops from the date in `board/pause_from.txt` (June 1, 2027). Change or empty that file in August to start again. Pressing **Run workflow** by hand always works.
 - **Privacy:** pages tell search engines not to list them. Anyone you give a link to can see that page, so share links only with your family. Attendance shows counts and dates only, never reasons.
