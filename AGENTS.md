@@ -52,7 +52,7 @@ The README has the same steps with pictures; point the parent there.
   `https://bvsd.infinitecampus.org` and `boulder`), nicknames in
   `board/names.json` (see `board/names.example.json`), summer pause date in
   `board/pause_from.txt` (scheduled runs skip from that date; empty it to restart).
-- Live demo (made-up kids): https://homework-demo-delta.vercel.app/ . Built with `python scripts/build_demo.py` writes the pages into `demo/`.
+- Live demo (made-up kids): https://homework-demo-delta.vercel.app/ . Rebuild with `python scripts/build_demo.py` (writes the pages into `demo/`).
 
 ## When something goes wrong
 
