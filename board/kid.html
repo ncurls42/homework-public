@@ -144,11 +144,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-off
 <header class="hero"><div class="kids" id="kids"></div><h1 id="hi">Hi!</h1><div class="stats" id="stats"></div></header>
 <main class="wrap">
   <section class="card hl" id="highlights" hidden></section>
-  <div class="col">
+  <div class="col" id="colL">
     <section class="card late" id="missing"></section>
     <section class="card" id="next"></section>
   </div>
-  <div class="col">
+  <div class="col" id="colR">
     <section class="card" id="classes"></section>
     <section class="card" id="scores"></section>
     <section class="card" id="attendance"></section>
@@ -386,7 +386,31 @@ const show = id => {
   document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? "Checkmarks and notes are shared with the kids' phones." : "Checkmarks and notes are shared with your parent's page.") : ""}`;
   // Parent page only: a small link back to where this app came from.
   if (PARENT) { const a = document.createElement("a"); a.href = "https://github.com/ncurls42/homework-public"; a.textContent = "Where this app came from"; a.className = "mail"; a.target = "_blank"; a.rel = "noopener"; const m = document.createElement("a"); m.href = "https://nearlynicole.com"; m.textContent = "nearlynicole.com"; m.className = "mail"; m.target = "_blank"; m.rel = "noopener"; document.getElementById("foot").append(document.createElement("br"), a, " · Made with love by ", m); }
+  balance();
 };
+
+// Wide screens: split the cards between the two columns so both end at about the
+// same height. Missing work always leads on the left; the rest keep their order.
+// Runs when the page opens, on a kid switch and on resize (not on every tap, so
+// cards don't jump around while you use them). Phones keep the original order.
+const CARDS = ["missing", "next", "classes", "scores", "attendance"].map(id => document.getElementById(id));
+const balance = () => {
+  const L = document.getElementById("colL"), R = document.getElementById("colR");
+  if (!matchMedia("(min-width:900px)").matches) {
+    L.append(CARDS[0], CARDS[1]); R.append(...CARDS.slice(2)); return;
+  }
+  const h = CARDS.map(c => c.offsetHeight), gap = 16;
+  let best = null;
+  for (let m = 0; m < 16; m++) {  // each of the 4 other cards goes left or right
+    let l = h[0], r = 0, nr = 0;
+    for (let i = 1; i < 5; i++) if (m >> (i - 1) & 1) { r += h[i] + (nr++ ? gap : 0); } else l += h[i] + gap;
+    const score = Math.max(l, r);
+    if (!best || score < best.score) best = {m, score};
+  }
+  CARDS.forEach((c, i) => (i && best.m >> (i - 1) & 1 ? R : L).append(c));
+};
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(balance, 150); });
+if (document.fonts) document.fonts.ready.then(() => balance());
 
 const wrap = document.querySelector(".wrap");
 const fold = h => { const c = h.closest(".card"); if (shut[c.id]) delete shut[c.id]; else shut[c.id] = 1; store("hw-shut", shut); syncShut(); };
