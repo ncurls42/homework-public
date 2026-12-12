@@ -76,4 +76,9 @@ Open each kid's link on their phone, then **Share → Add to Home Screen** (iPho
 
 Press **Use this template → Create a new repository** (choose **Private**), add the secrets and run it as in steps 2 and 3, then in Vercel choose **Add New → Project**, import your copy, and add a **Blob** store (access: **Private**) under the project's **Storage** tab.
 
-This is a family project, not an official BVSD or Infinite Campus tool.
+## The fine print
+
+- This is a family project. It is not affiliated with or endorsed by BVSD, Infinite Campus or Schoology.
+- Each family uses its own parent login, and is responsible for following the school's and Infinite Campus's terms of use.
+- Grades and assignments here can lag behind or be wrong. Infinite Campus is the official record, so check it before acting on anything.
+- Free for personal and family use, and you can change your copy. Selling it or making money from it needs a commercial license: contact me via [nearlynicole.com](https://nearlynicole.com). Full terms: [PolyForm Noncommercial 1.0.0](LICENSE). It comes as is, with no warranty.

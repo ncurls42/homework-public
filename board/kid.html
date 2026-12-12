@@ -7,6 +7,9 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="theme-color" content="#1f4fd1">
 <!--APP-->
+<!-- Vercel Web Analytics: private visit counts, seen only in the Vercel dashboard. No cookies, no third parties. -->
+<script>window.va = window.va || function () { (window.vaq = window.vaq || []).push(arguments); };</script>
+<script defer src="/_vercel/insights/script.js"></script>
 <title>My homework</title>
 <meta name="claude:search" content="A phone-sized homework page for one student: missing work to fix first, what is due in the coming days, class grades with teachers, new scores and attendance counts. It looks like a bright planner page in blue with a yellow highlighter accent. Also called a student homework tracker or assignment checklist.">
 <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
@@ -15,7 +18,7 @@
    IDEA: a planner page torn out for one student: the late list on top, then the week.
    PICTURE: the hero count of missing work and days left, then working checklists.
    COLOUR and TYPE: locker blue band, white cards, highlighter yellow, red only for late or low. Outfit + Inter.
-   LAYOUT: one column for phones, two columns above 900px. */
+   LAYOUT: one column for phones; above 900px, to-do (missing, coming up) on the left, grades and scores on the right. */
 :root{color-scheme:light dark;--bg:light-dark(#e8f0fb,#0d1b2e);--card:light-dark(#fff,#15263d);--ink:light-dark(#0d1b2e,#e8f0fb);--soft:light-dark(#4a5b72,#a8b6c9);--blue:#1f4fd1;--hl:#ffe14d;--late:light-dark(#c8281e,#ff7a70);--line:light-dark(#d5deea,#25395a)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
@@ -28,7 +31,10 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .stat.bad b{color:var(--hl)}
 .stat span{font-size:14px;opacity:.9}
 .wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,12px) 40px;display:grid;gap:16px}
-@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.col{display:grid;gap:16px;align-content:start}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}
+/* Big screens: line the blue header up with the cards below it */
+.hero{padding-left:max(4vw,calc((100% - 1100px)/2 + 4vw));padding-right:max(4vw,calc((100% - 1100px)/2 + 4vw))}}
 .card{background:var(--card);border-radius:16px;padding:18px}
 h2{font:700 21px/1.2 Outfit,sans-serif;margin:0 0 6px;display:flex;gap:8px;align-items:center}
 .count{font:600 13px Inter,sans-serif;background:var(--line);border-radius:99px;padding:2px 9px}
@@ -141,11 +147,11 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-off
 <header class="hero"><div class="kids" id="kids"></div><h1 id="hi">Hi!</h1><div class="stats" id="stats"></div></header>
 <main class="wrap">
   <section class="card hl" id="highlights" hidden></section>
-  <div>
+  <div class="col" id="colL">
     <section class="card late" id="missing"></section>
-  </div>
-  <div style="display:grid;gap:16px">
     <section class="card" id="next"></section>
+  </div>
+  <div class="col" id="colR">
     <section class="card" id="classes"></section>
     <section class="card" id="scores"></section>
     <section class="card" id="attendance"></section>
@@ -380,8 +386,34 @@ const show = id => {
   // Bring in checkmarks and notes made on the other devices (see board/sync.js).
   if (window.HWSYNC) HWSYNC.pull(k.id, (id, d, n) => { if (k.id !== id) return; done = d; notes = n; if (!editing.size) { drawMissing(); drawNext(); } });
   const upd = new Date(k.asOf || DATA.asOf);
-  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : "Checkmarks and notes only save on this device."}`;
+  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : ""}`;
+  // Parent page only: a small link back to where this app came from.
+  if (PARENT) { const a = document.createElement("a"); a.href = "https://github.com/ncurls42/homework-public"; a.textContent = "Where this app came from"; a.className = "mail"; a.target = "_blank"; a.rel = "noopener"; const m = document.createElement("a"); m.href = "https://nearlynicole.com"; m.textContent = "nearlynicole.com"; m.className = "mail"; m.target = "_blank"; m.rel = "noopener"; document.getElementById("foot").append(document.createElement("br"), a, " · Made with love by ", m); }
+  balance();
 };
+
+// Wide screens: split the cards between the two columns so both end at about the
+// same height. Missing work always leads on the left; the rest keep their order.
+// Runs when the page opens, on a kid switch and on resize (not on every tap, so
+// cards don't jump around while you use them). Phones keep the original order.
+const CARDS = ["missing", "next", "classes", "scores", "attendance"].map(id => document.getElementById(id));
+const balance = () => {
+  const L = document.getElementById("colL"), R = document.getElementById("colR");
+  if (!matchMedia("(min-width:900px)").matches) {
+    L.append(CARDS[0], CARDS[1]); R.append(...CARDS.slice(2)); return;
+  }
+  const h = CARDS.map(c => c.offsetHeight), gap = 16;
+  let best = null;
+  for (let m = 0; m < 16; m++) {  // each of the 4 other cards goes left or right
+    let l = h[0], r = 0, nr = 0;
+    for (let i = 1; i < 5; i++) if (m >> (i - 1) & 1) { r += h[i] + (nr++ ? gap : 0); } else l += h[i] + gap;
+    const score = Math.max(l, r);
+    if (!best || score < best.score) best = {m, score};
+  }
+  CARDS.forEach((c, i) => (i && best.m >> (i - 1) & 1 ? R : L).append(c));
+};
+let rt; addEventListener("resize", () => { clearTimeout(rt); rt = setTimeout(balance, 150); });
+if (document.fonts) document.fonts.ready.then(() => balance());
 
 const wrap = document.querySelector(".wrap");
 const fold = h => { const c = h.closest(".card"); if (shut[c.id]) delete shut[c.id]; else shut[c.id] = 1; store("hw-shut", shut); syncShut(); };
