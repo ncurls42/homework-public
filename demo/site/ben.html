@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta name="robots" content="noindex, nofollow">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="theme-color" content="#1f4fd1">
+
+<title>My homework</title>
+<meta name="claude:search" content="A phone-sized homework page for one student: missing work to fix first, what is due in the coming days, class grades with teachers, new scores and attendance counts. It looks like a bright planner page in blue with a yellow highlighter accent. Also called a student homework tracker or assignment checklist.">
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a friendly coach in your pocket; short, honest, never preachy.
+   IDEA: a planner page torn out for one student: the late list on top, then the week.
+   PICTURE: the hero count of missing work and days left, then working checklists.
+   COLOUR and TYPE: locker blue band, white cards, highlighter yellow, red only for late or low. Outfit + Inter.
+   LAYOUT: one column for phones, two columns above 900px. */
+:root{color-scheme:light dark;--bg:light-dark(#e8f0fb,#0d1b2e);--card:light-dark(#fff,#15263d);--ink:light-dark(#0d1b2e,#e8f0fb);--soft:light-dark(#4a5b72,#a8b6c9);--blue:#1f4fd1;--hl:#ffe14d;--late:light-dark(#c8281e,#ff7a70);--line:light-dark(#d5deea,#25395a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+.hero{background:var(--blue);color:#fff;padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 30px}
+.hero h1{font:700 clamp(32px,8vw,48px)/1.05 Outfit,sans-serif;margin:0 0 16px}
+.stats{display:flex;flex-wrap:wrap;gap:10px}
+.stat{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;flex:1 1 130px}
+.stat b{display:block;font:700 32px/1.1 Outfit,sans-serif}
+.stat.bad b{color:var(--hl)}
+.stat span{font-size:14px;opacity:.9}
+.wrap{max-width:1100px;margin:0 auto;padding:18px max(4vw,12px) 40px;display:grid;gap:16px}
+@media(min-width:900px){.wrap{grid-template-columns:minmax(0,1fr) minmax(0,1fr);align-items:start}}
+.card{background:var(--card);border-radius:16px;padding:18px}
+h2{font:700 21px/1.2 Outfit,sans-serif;margin:0 0 6px;display:flex;gap:8px;align-items:center}
+.count{font:600 13px Inter,sans-serif;background:var(--line);border-radius:99px;padding:2px 9px}
+.late .count{background:var(--late);color:#fff}
+.hint{color:var(--soft);font-size:14px;margin:0 0 8px}
+ul{list-style:none;margin:0;padding:0}
+.day{font:600 13px Inter,sans-serif;color:var(--soft);margin:14px 0 0}
+li.task{display:flex;gap:12px;align-items:flex-start;padding:11px 0;border-top:1px solid var(--line)}
+li.task input{width:26px;height:26px;margin-top:1px;flex:none;accent-color:var(--blue)}
+.t{font-weight:600}
+.big{display:inline-block;background:var(--hl);color:#0d1b2e;font:700 11px/1.5 Inter,sans-serif;letter-spacing:.05em;text-transform:uppercase;border-radius:6px;padding:1px 7px;margin-left:6px;vertical-align:2px;white-space:nowrap}
+.hint .big{margin:0 2px 0 0}
+.meta{color:var(--soft);font-size:14px}
+.tag{white-space:nowrap;font-weight:600}
+.late .tag{color:var(--late)}
+.day.soon{display:inline-block;background:var(--hl);color:#0d1b2e;font:700 20px/1.2 Outfit,sans-serif;border-radius:10px;padding:6px 14px;margin:14px 0 6px}
+li.done .t{text-decoration:line-through;opacity:.5}
+li.task>div:nth-child(2){flex:1}
+.due{text-align:right;white-space:nowrap;flex:none}
+.due b{display:block;font-weight:600}
+.due span{font-size:13px;font-weight:600;color:var(--late)}
+.seg{display:flex;gap:4px;background:var(--bg);border-radius:12px;padding:4px;margin:10px 0 6px}
+.seg button{flex:1;min-height:44px;border:0;border-radius:9px;background:transparent;color:var(--soft);font:600 14px/1.15 Inter,sans-serif;cursor:pointer;padding:4px 6px}
+.seg button[aria-selected=true]{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.15)}
+.grp{border-top:1px solid var(--line)}
+.grp summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:10px;min-height:56px;padding:8px 0}
+.grp summary::-webkit-details-marker{display:none}
+.grp summary::before{content:"";flex:none;width:9px;height:9px;border-right:2.5px solid var(--soft);border-bottom:2.5px solid var(--soft);transform:rotate(-45deg);transition:transform .15s;margin:0 4px}
+.grp[open] summary::before{transform:rotate(45deg)}
+.grp summary>div{flex:1}
+.grp h3{font:700 17px Outfit,sans-serif;margin:0}
+.grp .n{font:600 13px Inter,sans-serif;color:var(--late);white-space:nowrap;text-align:right}
+.grp ul{padding-left:4px}
+.seg.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+@media(min-width:520px){.seg.four{display:flex}}
+.cg{border:2px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
+.cg>summary{background:var(--bg);padding:10px 12px;min-height:64px}
+.cg[open]>summary{border-bottom:2px solid var(--line)}
+.cg>.inner{padding:4px 12px 8px 14px}
+.cg>.inner li.task:first-child{border-top:0}
+.cg .n{text-align:left}
+.cg>summary>.gb{flex:0 0 52px}
+.gb{flex:none;width:50px;text-align:center;border-radius:10px;padding:4px 0;background:var(--card);border:2px solid var(--line)}
+.gb b{display:block;font:700 22px/1.1 Outfit,sans-serif}
+.gb span{display:block;font:600 12px Inter,sans-serif;color:var(--soft)}
+.gb.low{border-color:var(--late)}.gb.low b{color:var(--late)}
+.gb.mid b{color:light-dark(#9a6a00,#ffd36b)}
+.gb.none b{font-size:15px;color:var(--soft)}
+.nb{border:0;background:none;color:var(--blue);font:600 13px Inter,sans-serif;padding:4px 0;min-height:32px;cursor:pointer}
+:root[data-theme=dark] .nb{color:#9db7ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .nb{color:#9db7ff}}
+.ntx{margin:2px 0 0;font-size:14px;background:#fff6c2;color:#3a3200;border-radius:8px;padding:6px 9px;white-space:pre-wrap;overflow-wrap:anywhere}
+.nta{display:block;width:100%;margin-top:6px;font:16px/1.4 Inter,sans-serif;border:2px solid var(--line);border-radius:10px;padding:8px;background:var(--card);color:var(--ink);resize:vertical}
+@media(prefers-reduced-motion:reduce){.grp summary::before{transition:none}}
+.ask{background:var(--bg);border-radius:12px;padding:10px 12px;font-size:14px;margin:6px 0}
+.more{margin-top:10px;min-height:44px;width:100%;border:2px solid var(--line);background:transparent;color:var(--ink);border-radius:12px;font:600 15px Inter,sans-serif;cursor:pointer}
+.cls{display:flex;justify-content:space-between;gap:12px;padding:11px 0;border-top:1px solid var(--line)}
+.cls:first-of-type{border-top:0}
+.g{font:700 20px Outfit,sans-serif;white-space:nowrap;text-align:right}
+.g small{display:block;font:600 12px Inter,sans-serif;color:var(--late)}
+.g.low{color:var(--late)}.g.none{font:400 14px Inter,sans-serif;color:var(--soft)}
+.sc{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
+.sc .g{font-size:17px}
+.att{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.att div{background:var(--bg);border-radius:12px;padding:10px;text-align:center}
+.att b{display:block;font:700 26px Outfit,sans-serif}
+.att span{font-size:13px;color:var(--soft)}
+.empty{color:var(--soft);padding:6px 0}.empty b{background:var(--hl);color:#0d1b2e;padding:0 4px;border-radius:3px}
+.foot{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
+.kids{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
+.kids:empty{display:none}
+.kids button{min-height:44px;padding:4px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
+.kids button span{font-size:12px;opacity:.85}
+.kids button[aria-selected=true]{background:#fff;color:var(--blue)}
+a.mail{color:var(--blue);font-size:13px;overflow-wrap:anywhere}
+:root[data-theme=dark] a.mail{color:#9db7ff}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]) a.mail{color:#9db7ff}}
+.attd{margin-top:12px}
+ul.tb li{display:flex;justify-content:space-between;padding:6px 0;border-top:1px solid var(--line)}
+.aday{border-top:1px solid var(--line);padding:10px 0}
+.ah{display:flex;justify-content:space-between;gap:8px;align-items:center;flex-wrap:wrap}
+.pill{font-size:12px;font-weight:600;background:var(--bg);border-radius:99px;padding:2px 9px;white-space:nowrap}
+.pill.u{background:var(--late);color:#fff}
+.aday li{display:flex;gap:8px;align-items:baseline;font-size:14px;padding:3px 0}
+.per{flex:none;width:3.2em;color:var(--soft);font-size:12px;font-weight:600}
+.aday em{margin-left:auto;font-style:normal;font-size:12px;color:var(--soft);white-space:nowrap}
+.aday em.tdy{color:var(--blue)}.aday em.u{color:var(--late);font-weight:600}
+.card>h2{cursor:pointer;user-select:none;margin-bottom:6px}
+.card>h2::after{content:"";margin-left:auto;width:9px;height:9px;border-right:2.5px solid var(--soft);border-bottom:2.5px solid var(--soft);transform:rotate(45deg);transition:transform .15s;flex:none}
+.card.shut>h2{margin-bottom:0}
+.card.shut>h2::after{transform:rotate(-45deg)}
+.card.shut>:not(h2){display:none}
+.card>h2:focus-visible{outline:3px solid var(--hl);outline-offset:4px;border-radius:4px}
+@media(prefers-reduced-motion:reduce){.card>h2::after{transition:none}}
+input:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-offset:2px}
+/* Parent-only highlights: things to celebrate, support and warn about */
+.hl{grid-column:1/-1}
+.hlk{display:flex;gap:12px;align-items:flex-start;padding:12px 0;border-top:1px solid var(--line)}
+.hlk:first-of-type{border-top:0}
+.hlk>i{flex:none;font-style:normal;font-size:22px;line-height:1;width:40px;height:40px;display:grid;place-items:center;border-radius:12px}
+.hlk.c>i{background:light-dark(#dff5e3,#16402a)}.hlk.s>i{background:light-dark(#dde7ff,#1c2f5c)}.hlk.w>i{background:light-dark(#ffe3df,#4a1c1a)}
+.hlk .lbl{font:700 12px Inter,sans-serif;letter-spacing:.06em;text-transform:uppercase}
+.hlk.c .lbl{color:light-dark(#1d7a3a,#7fdc9b)}.hlk.s .lbl{color:light-dark(#1f4fd1,#9db7ff)}.hlk.w .lbl{color:var(--late)}
+.hlk ul li{padding:3px 0}
+.hlk li{font-weight:600}
+@media(min-width:900px){.hlb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.hlk{border-top:0;padding:4px 0}}
+</style>
+</head>
+<body>
+<div style="background:#ffe14d;color:#0d1b2e;font:600 15px/1.4 Inter,system-ui,sans-serif;padding:10px 16px;text-align:center">
+Demo with made-up kids &middot; <a href="index.html" style="color:inherit">Parent page</a> &middot;
+<a href="sam.html" style="color:inherit">Sam's phone</a> &middot; <a href="ben.html" style="color:inherit">Ben's phone</a> &middot;
+<a href="https://github.com/ncurls42/homework-public" style="color:inherit"><b>Get your own &rarr;</b></a></div>
+<header class="hero"><div class="kids" id="kids"></div><h1 id="hi">Hi!</h1><div class="stats" id="stats"></div></header>
+<main class="wrap">
+  <section class="card hl" id="highlights" hidden></section>
+  <div>
+    <section class="card late" id="missing"></section>
+  </div>
+  <div style="display:grid;gap:16px">
+    <section class="card" id="next"></section>
+    <section class="card" id="classes"></section>
+    <section class="card" id="scores"></section>
+    <section class="card" id="attendance"></section>
+  </div>
+  <p class="foot" id="foot"></p>
+</main>
+<!--SYNC-->
+<script>
+{
+const DATA = (function (d, base) {
+  const day = 864e5, now = new Date();
+  const today = Date.UTC(now.getFullYear(), now.getMonth(), now.getDate());
+  const [y, m, dd] = base.split("-").map(Number), delta = Math.round((today - Date.UTC(y, m - 1, dd)) / day);
+  const move = s => s.replace(/^(\d{4})-(\d{2})-(\d{2})/, (_, a, b, c) =>
+    new Date(Date.UTC(+a, b - 1, +c) + delta * day).toISOString().slice(0, 10));
+  const walk = v => Array.isArray(v) ? v.map(walk) : v && typeof v === "object"
+    ? Object.fromEntries(Object.entries(v).map(([k, x]) => [k, walk(x)]))
+    : typeof v === "string" && /^\d{4}-\d{2}-\d{2}/.test(v) ? move(v) : v;
+  return walk(d);
+})({"id": "ben", "name": "Ben", "grade": 11, "termEnd": "2026-12-19", "overdue": [{"title": "Problem Set 9", "course": "PRE-CALCULUS", "due": "2026-12-10T23:59", "points": 30, "daysLate": 2}], "upcoming": [{"title": "Stoichiometry Lab", "course": "CHEMISTRY", "due": "2026-12-13T23:59", "points": 40}, {"title": "Rhetorical Analysis", "course": "AP LANGUAGE", "due": "2026-12-16T23:59", "points": 100, "big": true}], "scored": [{"title": "Quiz 7", "course": "CHEMISTRY", "due": "2026-12-11T23:59", "points": 25, "score": "24/25", "pct": 96.0}], "grades": [{"course": "CHEMISTRY", "grade": "A 91.4%", "teacher": "Patel", "room": "120", "email": "teacher0@example.org", "missing": 0}, {"course": "PRE-CALCULUS", "grade": "B 86.7%", "teacher": "Nguyen", "room": "214", "email": "teacher1@example.org", "missing": 1}, {"course": "AP LANGUAGE", "grade": "A 94.2%", "teacher": "Brooks", "room": "301", "email": "teacher2@example.org", "missing": 0}, {"course": "US HISTORY", "grade": "B 88.0%", "teacher": "Diaz", "room": "224", "email": "teacher3@example.org", "missing": 0}], "attendance": {"term": "Sem 1 (Q2)", "absentDays": 1, "absences": 6, "tardies": 2, "unexcused": 0, "days": [{"date": "2026-12-03", "fullDay": true, "classes": [{"course": "CHEMISTRY", "period": "01", "type": "absent", "excused": true}]}], "tardyByClass": [{"course": "PRE-CALCULUS", "count": 2}]}, "asOf": "2026-12-12T11:05+00:00"}, "2026-12-12");
+const KIDS = DATA.kids || [DATA];          // parent page has several kids, a kid's page has one
+const PARENT = !!DATA.kids;
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const nice = s => /[a-z]/.test(s || "") ? s : String(s || "").toLowerCase().replace(/\s+/g," ").trim()
+  .replace(/\b([a-z])/g, c => c.toUpperCase()).replace(/\b(Ap|Us|La|Ela)\b/g, w => w.toUpperCase())
+  .replace(/S\/a\/t\/b/i, "SATB");
+const day0 = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
+const today = day0(new Date());
+const dayLabel = iso => { const n = Math.round((day0(iso) - today) / 864e5);
+  return n === 0 ? "Today" : n === 1 ? "Tomorrow" : new Date(iso).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}); };
+const longDay = d => new Date(d + "T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+const tm = iso => new Date(iso).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
+const shortDay = iso => new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric"});
+const low = g => /^[DF]\b/.test(g || "");
+const lateTxt = t => t.daysLate === 0 ? "due today" : t.daysLate === 1 ? "1 day late" : `${t.daysLate} days late`;
+const ago = ms => { const d = Math.floor((Date.now() - ms) / 864e5); return d <= 0 ? "today" : d === 1 ? "yesterday" : `${d} days ago`; };
+const key = t => t.course + "|" + t.title + "|" + t.due;
+const load = n => { try { return JSON.parse(localStorage.getItem(n) || "{}"); } catch(e){ return {}; } };
+const store = (n, v) => { try { localStorage.setItem(n, JSON.stringify(v)); } catch(e){} };
+const mailOk = m => /^[^\s@<>"']+@[^\s@<>"']+\.[a-z]{2,}$/i.test(m || "");
+
+let k, done, notes, openGroups, showAll = false;
+const editing = new Set();
+let tab = "class"; try { tab = localStorage.getItem("hw-tab") || "class"; } catch(e){}
+const save = () => { store("hw-done-" + k.id, done); window.HWSYNC && HWSYNC.saved(k.id, done, notes); };
+let shut = load("hw-shut");  // which sections are folded up, shared by all kids on this device
+const syncShut = () => document.querySelectorAll(".card").forEach(c => {
+  c.classList.toggle("shut", !!shut[c.id]);
+  const h = c.querySelector(":scope>h2");
+  if (h) { h.tabIndex = 0; h.setAttribute("role", "button"); h.setAttribute("aria-expanded", String(!shut[c.id])); }
+});
+const saveNotes = () => { store("hw-notes-" + k.id, notes); window.HWSYNC && HWSYNC.saved(k.id, done, notes); };
+
+const noteBtn = id => `<button class="nb" data-nb="${esc(id)}">${editing.has(id) ? "Done" : notes[id] ? "Edit note" : "+ Note"}</button>`;
+const noteBody = (id, ph) => editing.has(id)
+  ? `<textarea class="nta" data-n="${esc(id)}" rows="2" placeholder="${esc(ph)}">${esc(notes[id] || "")}</textarea>`
+  : notes[id] ? `<p class="ntx">${esc(notes[id])}</p>` : "";
+const taskLi = (t, late, opts = {}) => `<li class="task${done[key(t)] ? " done" : ""}${opts.soon ? " soon" : ""}"><input type="checkbox" aria-label="Turned in" data-k="${esc(key(t))}"${done[key(t)] ? " checked" : ""}>
+  <div><div class="t">${esc(t.title)}${t.big ? `<span class="big">Big one</span>` : ""}</div><div class="meta">${opts.noCourse ? "" : esc(nice(t.course)) + " &middot; "}${t.points ? `${esc(t.points)} pts` : ""}${!late ? ` &middot; <span class="tag">${esc(tm(t.due))}</span>` : ""}${opts.checked ? ` &middot; checked off ${esc(ago(done[key(t)]))}` : ""}</div>${noteBody(key(t), "e.g. Asked for an extension, due Friday")}${noteBtn(key(t))}</div>
+  ${late && t.due ? `<div class="due"><b>${esc(shortDay(t.due))}</b><span>${esc(lateTxt(t))}</span></div>` : ""}</li>`;
+const gradeOf = c => k.grades.find(g => g.course === c) || {};
+const mailLink = g => mailOk(g.email) ? `<a class="mail" href="mailto:${esc(g.email)}">${esc(g.email)}</a>` : "";
+
+const SHOW = 8;
+const drawMissing = () => {
+  const open = k.overdue.filter(t => !done[key(t)]);
+  const turned = k.overdue.filter(t => done[key(t)]);
+  const tabs = [["class", "By class"], ["date", "By date"], ["points", "By points"], ["turned", `Turned in, still missing (${turned.length})`]];
+  if (!tabs.some(x => x[0] === tab)) tab = "class";  // older pages saved "fix"
+  const pts = t => Number(t.points) || 0;
+  let body = "";
+  if (!k.overdue.length) body = `<p class="empty"><b>Nothing missing.</b> Legend behavior.</p>`;
+  else if (tab === "date" || tab === "points") {
+    const sorted = tab === "points" ? [...open].sort((a, b) => pts(b) - pts(a)) : open;
+    const list = showAll ? sorted : sorted.slice(0, SHOW);
+    const hint = tab === "points" ? "Biggest point values first." : "Newest first, since those are usually easiest to still turn in.";
+    body = open.length ? `<p class="hint">${hint} Check one off when you turn it in.</p><ul>${list.map(t => taskLi(t, true)).join("")}</ul>` +
+      (!showAll && open.length > SHOW ? `<button class="more" id="more">Show all ${open.length}</button>` : "")
+      : `<p class="empty"><b>All checked off.</b> Now it's on the teachers.</p>`;
+  } else if (tab === "class") {
+    const groups = {};
+    for (const t of k.overdue) (groups[t.course] ||= []).push(t);
+    // Lowest grade first, so the class that needs the most help is on top.
+    const pctOf = c => { const m = /(\d+(?:\.\d+)?)%/.exec(gradeOf(c).grade || ""); return m ? Number(m[1]) : 999; };
+    const order = Object.entries(groups).sort((a, b) => pctOf(a[0]) - pctOf(b[0]) || b[1].length - a[1].length);
+    body = `<p class="hint">Lowest grade on top. Tap a class to see what's missing, and add a note with the plan.</p>` + order.map(([c, list]) => {
+      const sum = list.reduce((s, t) => s + pts(t), 0);
+      const cid = "class|" + c, g = gradeOf(c);
+      const m = /^([A-F][+-]?)\s*(\d+(?:\.\d+)?%)?/.exec(g.grade || "");
+      const badge = m ? `<div class="gb${low(g.grade) ? " low" : /^C/.test(g.grade) ? " mid" : ""}"><b>${esc(m[1])}</b><span>${esc(m[2] || "")}</span></div>`
+        : `<div class="gb none"><b>${g.grade ? esc(g.grade) : "n/a"}</b></div>`;
+      return `<details class="grp cg" data-c="${esc(c)}"${openGroups[c] ? " open" : ""}><summary>${badge}<div><h3>${esc(nice(c))}</h3><div class="meta">${esc(g.teacher || "")}</div><div class="n">${list.length} missing${sum ? ` &middot; ${esc(sum)} pts` : ""}</div></div></summary>
+        <div class="inner"><div class="meta">${mailLink(g)}</div>
+        <div>${noteBody(cid, "Plan for this class, e.g. See the teacher at lunch Tuesday")}${noteBtn(cid)}</div>
+        <ul>${list.map(t => taskLi(t, true, {noCourse: true})).join("")}</ul></div></details>`; }).join("");
+  } else {
+    body = turned.length ? `<p class="ask">These are checked off, but Infinite Campus still says missing. That's normal for a day or two while teachers grade. If one's still here after 3 days, ask the teacher if they got it.</p><ul>${turned.map(t => taskLi(t, true, {checked: true})).join("")}</ul>`
+      : `<p class="empty">Nothing here yet. When something gets turned in, check it off in "By date" and it moves here until the teacher grades it.</p>`;
+  }
+  if ([...k.overdue, ...k.upcoming].some(t => t.big)) body = body.replace(/(<p class="hint">[^<]*)<\/p>/, `$1 <span class="big">Big one</span> means it counts a lot toward the grade.</p>`);
+  document.getElementById("missing").innerHTML =
+    `<h2>Missing work <span class="count">${k.overdue.length}</span></h2>` +
+    (k.overdue.length ? `<div class="seg four" role="tablist">${tabs.map(([id, label]) => `<button role="tab" data-tab="${id}" aria-selected="${tab === id}">${esc(label)}</button>`).join("")}</div>` : "") + body;
+  syncShut();
+};
+
+const drawNext = () => {
+  let lastDay = "";
+  document.getElementById("next").innerHTML = `<h2>Coming up</h2>` + (k.upcoming.length ? k.upcoming.map(t => {
+    const d = dayLabel(t.due); const head = d !== lastDay ? `<p class="day${(day0(t.due) - today) / 864e5 <= 1 ? " soon" : ""}">${esc(d)}</p>` : ""; lastDay = d;
+    return head + `<ul>${taskLi(t, false)}</ul>`; }).join("") : `<p class="empty">Nothing due in the next two weeks. Enjoy it.</p>`);
+  syncShut();
+};
+
+const drawRest = () => {
+  document.getElementById("classes").innerHTML = `<h2>${PARENT ? "Grades" : "Your grades"}</h2>` + k.grades.map(g =>
+    `<div class="cls"><div><div class="t">${esc(nice(g.course))}</div><div class="meta">${esc(g.teacher || "")}${g.room ? ` &middot; Room ${esc(g.room)}` : ""}</div><div class="meta">${mailLink(g)}</div></div>
+     <div class="g${g.grade ? (low(g.grade) ? " low" : "") : " none"}">${g.grade ? esc(g.grade) : "No grade"}${g.missing ? `<small>${esc(g.missing)} missing</small>` : ""}</div></div>`).join("");
+
+  document.getElementById("scores").innerHTML = `<h2>New scores</h2><p class="hint">Graded work due in the last 10 days.</p>` +
+    (k.scored.length ? k.scored.slice(0, 10).map(s =>
+      `<div class="sc"><div><div class="t">${esc(s.title)}</div><div class="meta">${esc(nice(s.course))}</div></div><div class="g${s.pct !== null && s.pct < 70 ? " low" : ""}">${esc(s.score)}</div></div>`).join("")
+    : `<p class="empty">No new scores yet.</p>`);
+
+  const a = k.attendance || {};
+  const days = a.days || [];
+  const tbc = a.tardyByClass || [];
+  document.getElementById("attendance").innerHTML = `<h2>Attendance</h2><p class="hint">${esc(a.term || "This term")} so far.</p>
+    <div class="att"><div><b>${esc(a.absentDays ?? 0)}</b><span>full days out</span></div><div><b>${esc(a.absences ?? 0)}</b><span>classes missed</span></div><div><b>${esc(a.tardies ?? 0)}</b><span>tardies</span></div></div>` +
+    (days.length ? `<details class="grp attd" data-c="__att"${openGroups.__att ? " open" : ""}><summary><div><h3>See details</h3><div class="meta">Which days, which classes, and where the tardies are</div></div></summary>
+      ${tbc.length ? `<p class="day">Tardies by class</p><ul class="tb">${tbc.map(x => `<li><span>${esc(nice(x.course))}</span><b>${esc(x.count)}</b></li>`).join("")}</ul>` : ""}
+      <p class="day">Day by day</p>
+      ${days.map(d => { const allEx = d.classes.every(c => c.excused);
+        return `<div class="aday"><div class="ah"><b>${esc(longDay(d.date))}</b><span class="pill${allEx ? "" : " u"}">${d.fullDay ? "Full day" : "Part day"} &middot; ${allEx ? "excused" : "unexcused"}</span></div>
+        <ul>${d.classes.map(c => `<li><span class="per">${esc(c.period ? (/^\d+$/.test(c.period) ? "P" + Number(c.period) : c.period) : "")}</span>${esc(nice(c.course))}<em class="${c.type === "tardy" ? "tdy" : ""}${c.excused ? "" : " u"}">${c.type === "tardy" ? "tardy" : "absent"}${c.excused ? "" : ", unexcused"}</em></li>`).join("")}</ul></div>`; }).join("")}
+    </details>` : "");
+};
+
+// ---- Parent-only highlights: celebrate, support, warn ----
+// Simple rules on the data we already have. Written in "you" so a parent can read it out loud.
+const BIG = /\b(test|tests|exam|final|midterm|quiz|essay|project|presentaci[oó]n|presentation|lab|frq|assessment)\b/i;
+const gradePct = c => { const m = /(\d+(?:\.\d+)?)%/.exec(gradeOf(c).grade || ""); return m ? Number(m[1]) : null; };
+const TESTY = /\b(test|tests|exam|final|midterm|quiz)\b/i;  // the scary ones
+// Typical points for a class, so a 100-point worksheet in a class where everything is 100 isn't "big".
+const typical = c => { const v = [...k.scored, ...k.upcoming].filter(t => t.course === c && t.points).map(t => Number(t.points)).sort((a, b) => a - b); return v.length ? v[Math.floor(v.length / 2)] : 0; };
+const isBig = t => BIG.test(t.title) || (Number(t.points) >= 50 && Number(t.points) >= 2 * typical(t.course));
+const pctTxt = p => `${Math.floor(p)}%`;
+const sayDay = iso => { const n = Math.round((day0(iso) - today) / 864e5);
+  return n === 0 ? "today" : n === 1 ? "tomorrow" : "on " + new Date(iso).toLocaleDateString(undefined,{weekday:"long"}); };
+const listTitles = (arr, n = 3) => arr.slice(0, n).map(t => t.title).join(", ") + (arr.length > n ? `, and ${arr.length - n} more` : "");
+
+// Short class names for one-liners: "9TH ENGLISH LA  ADV" -> "English", "AP US GOV POLITICS" -> "AP Gov".
+const shortC = c => nice(c).replace(/^\d+(st|nd|rd|th)\s+/i, "").replace(/\b(Adv|Politics|Essentials|LA|Select|SATB)\b/g, "")
+  .replace(/\bUS Gov\b/, "Gov").replace(/\s+I$/, "").replace(/\s+/g, " ").trim();
+// What kind of thing it was: "Module 6 TEST (Inequalities)" -> "test".
+const kind = t => { const m = TESTY.exec(t.title) || BIG.exec(t.title); return m ? m[1].toLowerCase().replace(/tests/, "test").replace(/presentaci[oó]n/, "presentation") : null; };
+const what = t => kind(t) ? `${shortC(t.course)} ${kind(t)}` : `${shortC(t.course)} ${t.title}`;
+
+const highlights = () => {
+  const cel = [], sup = [], warn = [];
+  // CELEBRATE: great recent scores on real work, or scores well above the class grade.
+  const wins = k.scored.filter(s => s.pct !== null && (Number(s.points) >= 10 || BIG.test(s.title))).map(s => {
+    const g = gradePct(s.course), big = isBig(s), tier = TESTY.test(s.title) ? 2 : big ? 1 : 0;
+    const jump = g !== null ? s.pct - g : 0;
+    return {s, tier, jump, ok: s.pct >= 90 && (big || Number(s.points) >= 25) || (big && jump >= 10 && s.pct >= 75)};
+  }).filter(x => x.ok).sort((a, b) => (b.tier - a.tier) || (b.jump - a.jump) || (b.s.pct - a.s.pct));
+  const seen = new Set();
+  for (const {s} of wins) {
+    if (cel.length >= 2 || seen.has(s.course)) continue;
+    seen.add(s.course);
+    cel.push(`${esc(pctTxt(s.pct))} on ${kind(s) ? "the " : ""}${esc(what(s))}. Yay!`);
+  }
+  // Recent work in a class beating its grade = the grade is heading up.
+  const byClass = {};
+  for (const s of k.scored) if (s.points && s.pct !== null) { const b = (byClass[s.course] ||= {got: 0, of: 0, n: 0}); b.got += s.pct * s.points / 100; b.of += Number(s.points); b.n++; }
+  const ups = Object.entries(byClass).map(([c, b]) => ({c, avg: 100 * b.got / b.of, g: gradePct(c), n: b.n}))
+    .filter(x => x.n >= 3 && x.g !== null && x.g < 95 && x.avg >= x.g + 5 && !seen.has(x.c)).sort((a, b) => (b.avg - b.g) - (a.avg - a.g));
+  if (cel.length < 3 && ups[0]) cel.push(`${esc(shortC(ups[0].c))} grade is climbing!`);
+  const newMissing = k.overdue.filter(t => t.due && (today - day0(t.due)) / 864e5 <= 7 && !done[key(t)]);
+  if (!cel.length && !newMissing.length) cel.push(`Nothing new missing this week!`);
+
+  // SUPPORT: big tests and assignments in the next 7 days, plus grades right under a cutoff.
+  const soon = k.upcoming.filter(t => (day0(t.due) - today) / 864e5 <= 7 && isBig(t));
+  const groups = {};
+  for (const t of soon) (groups[t.course + "|" + day0(t.due).toISOString()] ||= []).push(t);
+  for (const list of Object.values(groups).slice(0, 3)) {
+    const t = list[0], kinds = [...new Set(list.map(kind).filter(Boolean))];
+    const label = kinds.length === 1 ? `${shortC(t.course)} ${kinds[0]}${list.length > 1 ? "s" : ""}` : list.length > 1 ? `${shortC(t.course)}: ${list.length} big ones` : what(t);
+    const d = sayDay(t.due).replace(/^on /, "");
+    sup.push(`${esc(label)} ${esc(d)}. Need help?`);
+  }
+  for (const g of k.grades) { const p = gradePct(g.course); if (p === null) continue;
+    const next = [90, 80, 70, 60].find(c => p < c && c - p <= 1.5);
+    if (next && sup.length < 4) sup.push(`${esc(Math.max(0.1, Math.round((next - p) * 10) / 10).toString())}% from ${next === 80 ? "an" : "a"} ${"ABCD"[(90 - next) / 10]} in ${esc(shortC(g.course))}!`); }
+
+  // WARN: work that went missing in the last week (not yet checked off), and D/F grades.
+  if (newMissing.length) warn.push(`${newMissing.length} missing from last week. Turn in before going out.`);
+  for (const g of k.grades.filter(g => /^[DF]\b/.test(g.grade || "")).slice(0, 2))
+    warn.push(`${esc(g.grade.split(/\s/)[0])} in ${esc(shortC(g.course))}${g.missing ? ` (${esc(g.missing)} missing)` : ""}.`);
+  return {cel, sup, warn};
+};
+
+const drawHighlights = () => {
+  const el = document.getElementById("highlights");
+  el.hidden = !PARENT;
+  if (!PARENT) return;
+  const {cel, sup, warn} = highlights();
+  const box = (cls, icon, label, items, none) => `<div class="hlk ${cls}"><i aria-hidden="true">${icon}</i><div><div class="lbl">${label}</div>` +
+    (items.length ? `<ul>${items.map(x => `<li>${x}</li>`).join("")}</ul>` : `<p class="meta">${none}</p>`) + `</div></div>`;
+  el.innerHTML = `<h2>Talk about this week</h2><p class="hint">Say it to ${esc(k.name)}.</p><div class="hlb">` +
+    box("c", "🎉", "Celebrate", cel, "Ask what went well this week.") +
+    box("s", "🤝", "Support", sup, "No big tests this week.") +
+    box("w", "⚠️", "Heads up", warn, "All clear!") + `</div>`;
+};
+
+const show = id => {
+  k = KIDS.find(x => x.id === id) || KIDS[0];
+  done = load("hw-done-" + k.id); notes = load("hw-notes-" + k.id); openGroups = load("hw-open-" + k.id);
+  editing.clear(); showAll = false;
+  // Forget ticks and notes for work that is no longer listed (graded, or gone).
+  const live = new Set([...k.overdue, ...k.upcoming].map(key));
+  for (const x of Object.keys(done)) if (!live.has(x)) delete done[x];
+  for (const x of Object.keys(notes)) if (!x.startsWith("class|") && !live.has(x)) delete notes[x];
+  save(); saveNotes();
+  if (PARENT) {
+    document.title = "Homework: both kids";
+    document.getElementById("kids").innerHTML = KIDS.map(x => `<button data-kid="${esc(x.id)}" aria-selected="${x.id === k.id}">${esc(x.name)}<span>${esc(x.overdue.length)} missing</span></button>`).join("");
+    document.getElementById("hi").textContent = k.name;
+    store("hw-kid", {id: k.id});
+  } else {
+    document.title = `${k.name}'s homework`;
+    document.getElementById("hi").textContent = `Hi ${k.name}`;
+  }
+  const daysLeft = k.termEnd ? Math.max(0, Math.round((day0(k.termEnd + "T12:00") - today) / 864e5)) : null;
+  const dueSoon = k.upcoming.filter(t => (day0(t.due) - today) / 864e5 <= 7).length;
+  document.getElementById("stats").innerHTML =
+    `<div class="stat${k.overdue.length ? " bad" : ""}"><b>${k.overdue.length}</b><span>missing</span></div>` +
+    `<div class="stat"><b>${dueSoon}</b><span>due this week</span></div>` +
+    (daysLeft !== null ? `<div class="stat"><b>${daysLeft}</b><span>days left in ${esc(k.attendance?.term || "the term")}</span></div>` : "");
+  drawHighlights();
+  drawMissing(); drawNext(); drawRest(); syncShut();
+  // Bring in checkmarks and notes made on the other devices (see board/sync.js).
+  if (window.HWSYNC) HWSYNC.pull(k.id, (id, d, n) => { if (k.id !== id) return; done = d; notes = n; if (!editing.size) { drawMissing(); drawNext(); } });
+  const upd = new Date(k.asOf || DATA.asOf);
+  document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? "Checkmarks and notes are shared with the kids' phones." : "Checkmarks and notes are shared with your parent's page.") : "Checkmarks and notes only save on this device."}`;
+};
+
+const wrap = document.querySelector(".wrap");
+const fold = h => { const c = h.closest(".card"); if (shut[c.id]) delete shut[c.id]; else shut[c.id] = 1; store("hw-shut", shut); syncShut(); };
+wrap.addEventListener("click", e => { const h = e.target.closest(".card>h2"); if (h) fold(h); });
+wrap.addEventListener("keydown", e => { const h = e.target.closest(".card>h2"); if (h && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); fold(h); } });
+wrap.addEventListener("change", e => {
+  const id = e.target.dataset.k; if (!id) return;
+  if (e.target.checked) done[id] = Date.now(); else delete done[id];
+  save();
+  if (e.target.closest("#missing")) setTimeout(drawMissing, 350);  // let the tick show, then move it
+  else e.target.closest("li").classList.toggle("done", e.target.checked);
+});
+wrap.addEventListener("input", e => {
+  const id = e.target.dataset.n; if (id === undefined) return;
+  if (e.target.value.trim()) notes[id] = e.target.value; else delete notes[id];
+  saveNotes();
+});
+wrap.addEventListener("click", e => {
+  const b = e.target.closest("[data-nb]"); if (!b) return;
+  e.preventDefault();
+  const id = b.dataset.nb;
+  if (editing.has(id)) editing.delete(id); else editing.add(id);
+  if (b.closest("#missing")) drawMissing(); else drawNext();
+  const ta = editing.has(id) && [...wrap.querySelectorAll("textarea[data-n]")].find(x => x.dataset.n === id);
+  if (ta) ta.focus();
+});
+wrap.addEventListener("toggle", e => {
+  const c = e.target.dataset && e.target.dataset.c; if (c === undefined) return;
+  if (e.target.open) openGroups[c] = 1; else delete openGroups[c];
+  store("hw-open-" + k.id, openGroups);
+}, true);
+document.getElementById("missing").addEventListener("click", e => {
+  if (e.target.id === "more") { showAll = true; drawMissing(); return; }
+  const b = e.target.closest("[data-tab]");
+  if (b) { tab = b.dataset.tab; showAll = false; try { localStorage.setItem("hw-tab", tab); } catch(err){} drawMissing(); }
+});
+document.getElementById("kids").addEventListener("click", e => {
+  const b = e.target.closest("[data-kid]"); if (b) show(b.dataset.kid);
+});
+show(PARENT ? load("hw-kid").id : KIDS[0].id);
+}
+</script>
+</body>
+</html>
