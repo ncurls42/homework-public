@@ -6,7 +6,7 @@ You get one page per kid for their phone, plus a parent page with everyone. Chec
 
 <img src="docs/sample-phone.png" alt="Example kid page on a phone" width="300">
 
-*(Example with made-up data.)*
+**[👉 Try the live demo](https://homework-demo-delta.vercel.app/)** with made-up kids Sam and Ben. Tap around, check things off, add notes.
 
 ![The 5 steps](docs/steps.png)
 
