@@ -10,6 +10,8 @@ You get one page per kid for their phone, plus a parent page with everyone. Chec
 
 ![The 5 steps](docs/steps.png)
 
+**Using Claude, ChatGPT or another AI helper?** Great. Ask it to "read AGENTS.md in this repo and walk me through setup." That file tells it the steps and the rules, like never asking for your password.
+
 **Before you start:** you need a free [GitHub](https://github.com/signup) account, your Infinite Campus **parent** login, and about 15 minutes. Vercel lets you sign up with your GitHub account in step 1.
 
 ---
