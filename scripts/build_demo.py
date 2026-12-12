@@ -1,4 +1,4 @@
-"""Build the demo pages (made-up kids Sam and Ben) into demo/site/.
+"""Build the demo pages (made-up kids Sam and Ben) into demo/.
 
 No school login needed. The dates in demo/sample-data.json are moved forward
 in the browser so the demo always looks like "today".
@@ -11,7 +11,7 @@ from pathlib import Path
 REPO = "https://github.com/ncurls42/homework-public"
 data = json.loads(Path("demo/sample-data.json").read_text())
 base = data.pop("baseDate")
-out = Path("demo/site")
+out = Path("demo")
 out.mkdir(parents=True, exist_ok=True)
 
 # Moves every date string by (today - baseDate) days when the page opens.
