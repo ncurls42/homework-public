@@ -80,4 +80,4 @@ Press **Use this template → Create a new repository** (choose **Private**), ad
 - This is a family project. It is not affiliated with or endorsed by BVSD, Infinite Campus or Schoology.
 - Each family uses its own parent login, and is responsible for following the school's and Infinite Campus's terms of use.
 - Grades and assignments here can lag behind or be wrong. Infinite Campus is the official record, so check it before acting on anything.
-- Free to use and change under the [MIT License](LICENSE): provided as is, with no warranty.
+- Free for personal and family use, and you can change your copy. Selling it or making money from it needs a commercial license: contact me via [nearlynicole.com](https://nearlynicole.com). Full terms: [PolyForm Noncommercial 1.0.0](LICENSE). It comes as is, with no warranty.
