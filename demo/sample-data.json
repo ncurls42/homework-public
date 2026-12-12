@@ -1,0 +1,253 @@
+{
+ "asOf": "2026-12-12T11:05+00:00",
+ "source": "Made-up demo data",
+ "kids": [
+  {
+   "id": "Sam",
+   "name": "Sam",
+   "grade": 9,
+   "termEnd": "2026-12-19",
+   "overdue": [
+    {
+     "title": "Cell Lab Report",
+     "course": "BIOLOGY",
+     "due": "2026-12-06T23:59",
+     "points": 50,
+     "big": true,
+     "daysLate": 6
+    },
+    {
+     "title": "Ch. 5 Practice",
+     "course": "ALGEBRA 1",
+     "due": "2026-12-09T23:59",
+     "points": 20,
+     "daysLate": 3
+    },
+    {
+     "title": "Reading Log Week 14",
+     "course": "ENGLISH 9",
+     "due": "2026-12-11T23:59",
+     "points": 10,
+     "daysLate": 1
+    }
+   ],
+   "upcoming": [
+    {
+     "title": "Vocab Quiz 8",
+     "course": "SPANISH 1",
+     "due": "2026-12-12T23:59",
+     "points": 20
+    },
+    {
+     "title": "Unit 5 Test",
+     "course": "ALGEBRA 1",
+     "due": "2026-12-13T23:59",
+     "points": 100,
+     "big": true
+    },
+    {
+     "title": "Essay Draft",
+     "course": "ENGLISH 9",
+     "due": "2026-12-15T23:59",
+     "points": 50
+    },
+    {
+     "title": "Final Exam",
+     "course": "WORLD HISTORY",
+     "due": "2026-12-17T23:59",
+     "points": 150,
+     "big": true
+    }
+   ],
+   "scored": [
+    {
+     "title": "Map Quiz",
+     "course": "WORLD HISTORY",
+     "due": "2026-12-10T23:59",
+     "points": 20,
+     "score": "18/20",
+     "pct": 90.0
+    },
+    {
+     "title": "Lab 6",
+     "course": "BIOLOGY",
+     "due": "2026-12-08T23:59",
+     "points": 25,
+     "score": "17/25",
+     "pct": 68.0
+    }
+   ],
+   "grades": [
+    {
+     "course": "ALGEBRA 1",
+     "grade": "B 84.2%",
+     "teacher": "Rivera",
+     "room": "210",
+     "email": "teacher0@example.org",
+     "missing": 1
+    },
+    {
+     "course": "BIOLOGY",
+     "grade": "C 74.9%",
+     "teacher": "Chen",
+     "room": "118",
+     "email": "teacher1@example.org",
+     "missing": 1
+    },
+    {
+     "course": "ENGLISH 9",
+     "grade": "A 93.1%",
+     "teacher": "Okafor",
+     "room": "305",
+     "email": "teacher2@example.org",
+     "missing": 1
+    },
+    {
+     "course": "WORLD HISTORY",
+     "grade": "B 80.5%",
+     "teacher": "Larsen",
+     "room": "221",
+     "email": "teacher3@example.org",
+     "missing": 0
+    },
+    {
+     "course": "SPANISH 1",
+     "grade": "A 90.0%",
+     "teacher": "Garcia",
+     "room": "112",
+     "email": "teacher4@example.org",
+     "missing": 0
+    }
+   ],
+   "attendance": {
+    "term": "Sem 1 (Q2)",
+    "absentDays": 1,
+    "absences": 6,
+    "tardies": 2,
+    "unexcused": 0,
+    "days": [
+     {
+      "date": "2026-12-03",
+      "fullDay": true,
+      "classes": [
+       {
+        "course": "ALGEBRA 1",
+        "period": "01",
+        "type": "absent",
+        "excused": true
+       }
+      ]
+     }
+    ],
+    "tardyByClass": [
+     {
+      "course": "BIOLOGY",
+      "count": 2
+     }
+    ]
+   }
+  },
+  {
+   "id": "Ben",
+   "name": "Ben",
+   "grade": 11,
+   "termEnd": "2026-12-19",
+   "overdue": [
+    {
+     "title": "Problem Set 9",
+     "course": "PRE-CALCULUS",
+     "due": "2026-12-10T23:59",
+     "points": 30,
+     "daysLate": 2
+    }
+   ],
+   "upcoming": [
+    {
+     "title": "Stoichiometry Lab",
+     "course": "CHEMISTRY",
+     "due": "2026-12-13T23:59",
+     "points": 40
+    },
+    {
+     "title": "Rhetorical Analysis",
+     "course": "AP LANGUAGE",
+     "due": "2026-12-16T23:59",
+     "points": 100,
+     "big": true
+    }
+   ],
+   "scored": [
+    {
+     "title": "Quiz 7",
+     "course": "CHEMISTRY",
+     "due": "2026-12-11T23:59",
+     "points": 25,
+     "score": "24/25",
+     "pct": 96.0
+    }
+   ],
+   "grades": [
+    {
+     "course": "CHEMISTRY",
+     "grade": "A 91.4%",
+     "teacher": "Patel",
+     "room": "120",
+     "email": "teacher0@example.org",
+     "missing": 0
+    },
+    {
+     "course": "PRE-CALCULUS",
+     "grade": "B 86.7%",
+     "teacher": "Nguyen",
+     "room": "214",
+     "email": "teacher1@example.org",
+     "missing": 1
+    },
+    {
+     "course": "AP LANGUAGE",
+     "grade": "A 94.2%",
+     "teacher": "Brooks",
+     "room": "301",
+     "email": "teacher2@example.org",
+     "missing": 0
+    },
+    {
+     "course": "US HISTORY",
+     "grade": "B 88.0%",
+     "teacher": "Diaz",
+     "room": "224",
+     "email": "teacher3@example.org",
+     "missing": 0
+    }
+   ],
+   "attendance": {
+    "term": "Sem 1 (Q2)",
+    "absentDays": 1,
+    "absences": 6,
+    "tardies": 2,
+    "unexcused": 0,
+    "days": [
+     {
+      "date": "2026-12-03",
+      "fullDay": true,
+      "classes": [
+       {
+        "course": "CHEMISTRY",
+        "period": "01",
+        "type": "absent",
+        "excused": true
+       }
+      ]
+     }
+    ],
+    "tardyByClass": [
+     {
+      "course": "PRE-CALCULUS",
+      "count": 2
+     }
+    ]
+   }
+  }
+ ],
+ "baseDate": "2026-12-12"
+}
