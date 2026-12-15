@@ -16,7 +16,7 @@ jobs:
       # Summer pause: from the date in board/pause_from.txt on, the daily run does
       # nothing (no fetch, no commit). To restart, change the date or empty that file.
       # Pressing "Run workflow" by hand still runs it.
-      - name: Check for summer pause
+      - name: Check for summer pause or missing login
         id: pause
         run: |
           from=$(tr -d '[:space:]' < board/pause_from.txt 2>/dev/null || true)
@@ -24,6 +24,16 @@ jobs:
           if [ -n "$from" ] && [[ ! "$today" < "$from" ]] && [ "${{ github.event_name }}" = "schedule" ]; then
             echo "Paused since $from. Skipping."; echo "skip=true" >> "$GITHUB_OUTPUT"
           fi
+          # Not set up yet? (No login saved in Settings > Secrets, as in README step 2.)
+          # Then the daily run skips quietly instead of failing and emailing an error.
+          # Pressing "Run workflow" by hand still runs, and says what is missing.
+          if [ "${{ github.event_name }}" = "schedule" ] && { [ -z "$HAS_USER" ] || [ -z "$HAS_PASS" ]; }; then
+            echo "::notice::No Infinite Campus login saved yet (README step 2). Skipping today's run."
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+          fi
+        env:
+          HAS_USER: ${{ secrets.IC_USERNAME != '' && 'yes' || '' }}
+          HAS_PASS: ${{ secrets.IC_PASSWORD != '' && 'yes' || '' }}
       - if: steps.pause.outputs.skip != 'true'
         uses: actions/setup-python@v5
         with:

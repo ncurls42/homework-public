@@ -30,7 +30,7 @@ def die(msg):
 
 def login(s):
     if not USER or not PASSWORD:
-        die("IC_USERNAME or IC_PASSWORD secret is missing.")
+        die("IC_USERNAME or IC_PASSWORD secret is missing. Add them in Settings > Secrets and variables > Actions (README step 2).")
     r = s.post(
         f"{BASE}/campus/verify.jsp",
         data={"nonBrowser": "true", "username": USER, "password": PASSWORD,
