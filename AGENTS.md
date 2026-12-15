@@ -60,6 +60,8 @@ The README has the same steps with pictures; point the parent there.
 - **"sign-in failed"** in the run log: the secrets are wrong or have extra
   spaces. The parent re-enters them (you never see them). Their normal
   Infinite Campus parent login must work at bvsd.infinitecampus.org.
+- **"No Infinite Campus login saved yet"** note on a daily run: the secrets
+  aren't added yet, so the daily run skips instead of failing. Do step 2.
 - **Pages don't update:** check the Actions run is green; check Vercel shows a
   new deployment after the run's commit. On Vercel's free plan the commit
   author must be the account owner (the workflow already does that).
