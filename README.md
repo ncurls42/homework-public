@@ -46,7 +46,7 @@ Your password goes into GitHub's locked **secrets**. Nobody can read it back, no
 2. Click **Fetch homework and grades** on the left, then **Run workflow**.
 3. Wait about a minute for the green check ✅.
 
-From now on it runs by itself every morning around 4 AM.
+From now on it updates by itself twice a day, around 4 AM and 5 PM.
 
 ## Step 4. Get your links 🔗
 
@@ -67,7 +67,7 @@ Open each kid's link on their phone, then **Share → Add to Home Screen** (iPho
 
 - **Any number of kids:** every student on your Infinite Campus parent account gets a page, whether that's 1 or 5. With one kid, the parent page simply skips the kid buttons.
 - **Nicknames:** pages use each kid's first name from Infinite Campus. To use a nickname instead, create `board/names.json` in your copy like [`board/names.example.json`](board/names.example.json), for example `{"Samantha": "Sam"}`. The kid's link changes to match, so grab the new one from the next run.
-- **Summer break:** the daily update stops from the date in `board/pause_from.txt` (June 1, 2027). Change or empty that file in August to start again. Pressing **Run workflow** by hand always works.
+- **Summer break:** the automatic updates stop from the date in `board/pause_from.txt` (June 1, 2027). Change or empty that file in August to start again. Pressing **Run workflow** by hand always works.
 - **Privacy:** pages tell search engines not to list them. Anyone you give a link to can see that page, so share links only with your family. Attendance shows counts and dates only, never reasons.
 - **Cost:** GitHub and Vercel's free plans cover this.
 - **Another district?** Change `IC_BASE_URL` and `IC_APP_NAME` in `.github/workflows/fetch.yml`.

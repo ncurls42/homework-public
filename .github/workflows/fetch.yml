@@ -2,7 +2,14 @@ name: Fetch homework and grades
 
 on:
   schedule:
-    - cron: "0 11 * * *"   # every day, 4 AM Denver time (winter)
+    # Two updates a day: early morning and after school.
+    # GitHub often starts scheduled runs hours late, and the top of the hour is
+    # the busiest. So each update gets two tries at odd minutes.
+    # Times are Denver winter time (UTC-7); from March they land an hour later.
+    - cron: "17 10 * * *"  # 3:17 AM Denver
+    - cron: "47 11 * * *"  # 4:47 AM (backup)
+    - cron: "17 23 * * *"  # 4:17 PM
+    - cron: "7 0 * * *"    # 5:07 PM (backup)
   workflow_dispatch:        # lets you press "Run workflow" by hand
 
 permissions:

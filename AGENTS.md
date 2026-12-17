@@ -38,7 +38,7 @@ The README has the same steps with pictures; point the parent there.
 
 ## How it works
 
-- `.github/workflows/fetch.yml` runs daily at 11:00 UTC (4 AM Denver in winter).
+- `.github/workflows/fetch.yml` runs twice a day: tries at 3:17 + 4:47 AM and 4:17 + 5:07 PM Denver (winter), since GitHub often starts scheduled runs late.
   It runs `scripts/fetch_ic.py` (signs in to the Infinite Campus parent portal,
   writes `data.json`), then `scripts/build_page.py` (fills `board/kid.html`,
   writes `public/<folder>/`), then commits `public/` as the repo owner so
