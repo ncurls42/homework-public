@@ -70,6 +70,8 @@ Open each kid's link on their phone, then **Share → Add to Home Screen** (iPho
 - **Summer break:** the automatic updates stop from the date in `board/pause_from.txt` (June 1, 2027). Change or empty that file in August to start again. Pressing **Run workflow** by hand always works.
 - **Privacy:** pages tell search engines not to list them. Anyone you give a link to can see that page, so share links only with your family. Attendance shows counts and dates only, never reasons.
 - **Cost:** GitHub and Vercel's free plans cover this.
+- **Updates:** every Sunday your copy checks for fixes and new features here and installs them by itself. It only touches the app's code and design. Your login, kids' info, nicknames, settings, links and saved checkmarks are never touched, and neither is anything you changed yourself. If you've changed a file that an update also changes: you'll get an **App update waiting** issue on GitHub that says what's new, so you can decide. To turn updates off: **Actions → Check for app updates → ⋯ → Disable workflow**.
+- **Made it better?** If you change your copy and it could help other families, [tell me about it](https://github.com/ncurls42/homework-public/issues/new?title=My%20improvement%3A%20). Totally optional. Only what you type is shared, and grades, names and passwords are never sent automatically. Just leave them (and your page links) out of your note, since it's public.
 - **Another district?** Change `IC_BASE_URL` and `IC_APP_NAME` in `.github/workflows/fetch.yml`.
 
 ### Prefer to set it up by hand?

@@ -53,7 +53,43 @@ The README has the same steps with pictures; point the parent there.
   `https://bvsd.infinitecampus.org` and `boulder`), nicknames in
   `board/names.json` (see `board/names.example.json`), summer pause date in
   `board/pause_from.txt` (scheduled runs skip from that date; empty it to restart).
+- **Weekly updates:** `.github/workflows/update.yml` runs `scripts/update_app.py`
+  on Sundays. `app-version.json` holds a SHA-256 fingerprint of every app file
+  as shipped. Files whose fingerprint still matches are replaced with the
+  newest version from `ncurls42/homework-public`. `PROTECTED` in the script
+  (names.json, pause_from.txt, site_path.txt, sync_tokens.json, data, `public/<folder>/`,
+  `.github/`) is never written, even if a version file lists it; secrets and the
+  Blob store are out of its reach. Keep it that way: the README promises it. If the
+  family edited an app file that the update also changes, nothing is updated
+  and an issue titled "🎁 App update waiting" explains what's new. Robots can't
+  edit `.github/workflows/`, so changes there are listed in that issue as a
+  manual copy step. Don't edit `app-version.json` by hand.
 - Live demo (made-up kids): https://homework-demo-delta.vercel.app/ . Rebuild with `python scripts/build_demo.py` (writes the pages into `demo/`).
+
+## Helping with an "App update waiting" issue
+
+The parent changed some app files and a newer version also changes them.
+1. Fetch the latest `main` of `https://github.com/ncurls42/homework-public`.
+2. For each file listed in the issue, compare their copy, the new version, and
+   (if you can) the version they started from. Explain in plain words what
+   they changed and what the update changes.
+3. Suggest a path: keep their change on top of the new version, take the new
+   version, or skip this update. Make the change only after they agree.
+4. Once their files match the new version, or they keep their own version on
+   purpose, set `version` and the fingerprints in `app-version.json` to the
+   new one (`python scripts/update_app.py --make-manifest --version <new version>`
+   rewrites the fingerprints from their files, so their changes count as theirs
+   from now on). The next Sunday run then closes the issue.
+5. If their change could help other families, offer to help them describe it
+   (in words, no data or names) at
+   https://github.com/ncurls42/homework-public/issues/new . Only if they want to.
+
+## Changing the starter itself (maintainers of ncurls42/homework-public)
+
+After changing any app file, run
+`python scripts/update_app.py --make-manifest --version YYYY-MM-DD --note "What's new, in plain words"`
+and commit `app-version.json` too. The note is what families see. A check on
+pull requests fails if you forget.
 
 ## When something goes wrong
 

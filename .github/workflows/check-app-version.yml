@@ -1,0 +1,18 @@
+name: Check app-version.json
+
+# Only does anything in the starter app (ncurls42/homework-public): every change
+# to app files must come with an updated app-version.json, or family copies
+# would mistake our change for their own and stop updating.
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  check:
+    if: github.repository == 'ncurls42/homework-public'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: python scripts/update_app.py --check
