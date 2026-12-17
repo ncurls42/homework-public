@@ -135,10 +135,14 @@ def update(dry_run=False):
     upstream = fetch_upstream(url)
     new = json.loads(upstream(MANIFEST))
 
-    # Workflow files that changed and haven't been copied over by hand yet.
-    manual = [f for f, h in new.get("manual_files", {}).items()
-              if mine.get("manual_files", {}).get(f) != h
-              and not (Path(f).exists() and sha(Path(f).read_bytes()) == h)]
+    # Workflow files that changed upstream and haven't been copied over by hand yet.
+    # Once we've asked, any edit to the file (e.g. copied, but kept their district lines) counts as done.
+    asked = mine.get("manual_asked", {})
+    manual = []
+    for f, h in new.get("manual_files", {}).items():
+        local = sha(Path(f).read_bytes()) if Path(f).exists() else ""
+        if mine.get("manual_files", {}).get(f) != h and local != h and asked.get(f, local) == local:
+            manual.append(f)
 
     if new["version"] <= mine["version"]:
         print(f"Up to date (version {mine['version']}).")
@@ -164,12 +168,14 @@ def update(dry_run=False):
         Path(f).write_bytes(upstream(f))
     for f in removing:
         Path(f).unlink(missing_ok=True)
-    # Record what was shipped. Workflow files we couldn't update keep their old fingerprint,
-    # so we keep asking until they are copied by hand.
+    # Record what was shipped. Workflow files still waiting for the manual step keep their
+    # old fingerprint, and we remember how they looked when we asked.
     new_mine = dict(new)
     new_mine["manual_files"] = {f: (h if f not in manual else mine.get("manual_files", {}).get(f, ""))
                                 for f, h in new.get("manual_files", {}).items()}
-    if manual:  # remember which notes to show while the manual step is still waiting
+    if manual:
+        new_mine["manual_asked"] = {f: asked.get(f) or (sha(Path(f).read_bytes()) if Path(f).exists() else "")
+                                    for f in manual}
         new_mine["manual_since"] = mine.get("manual_since") or mine["version"]
     Path(MANIFEST).write_text(json.dumps(new_mine, indent=2) + "\n")
 
@@ -207,22 +213,21 @@ def issue_body(version, notes, conflicts, manual):
     lines = [f"**Version {version}** of the homework app is ready.", "", "### What's new"]
     lines += [f"- {n['note']}" for n in notes] or ["- Small fixes."]
     if conflicts:
-        lines += ["", "### ⚠️ Heads up: you've changed the app yourself",
-                  "Updating would overwrite your changes, so nothing was updated. These are the files you changed:", ""]
+        lines += ["", "### ⚠️ Not installed: you've changed the app yourself",
+                  "Updating would overwrite your changes to:", ""]
         lines += [f"- `{f}`" for f in conflicts]
-        lines += ["", "**What to do:** ask your AI helper to *\"compare my copy with the latest "
-                  f"ncurls42/homework-public and suggest how to keep my changes and get the update.\"* "
-                  "Or, to take the update and drop your changes, put those files back the way they were."]
+        lines += ["", "Ask your AI helper: *\"Compare my copy with the latest ncurls42/homework-public "
+                  "and suggest how to keep my changes and get the update.\"*"]
     if manual:
         lines += ["", "### One step only you can do",
-                  "GitHub doesn't let robots change these settings files, so please copy them by hand "
-                  "(or ask your AI helper to). If you changed the district lines, keep yours:", ""]
+                  "GitHub doesn't let robots change these files. Copy the new version over yours "
+                  "(or ask your AI helper to), keeping your district lines if you changed them:", ""]
         lines += [f"- [`{f}`](https://github.com/{UPSTREAM_REPO}/blob/main/{f})" for f in manual]
     lines += ["", "### Made it better? 💡",
-              f"If your change could help other families, Nicole would love to see it. "
-              f"[Tell her about it here]({share}) (public, so no grades, names or passwords). Totally optional.",
-              "", "_This note closes itself once you're up to date. The check runs every Sunday; "
-              "to run it now, go to Actions → Check for app updates → Run workflow._"]
+              f"If you've changed something that could help other families, Nicole would love to hear about it: "
+              f"[share your idea]({share}). Optional, and public, so no grades, names or passwords.",
+              "", "_This note closes itself once you're up to date (checked every Sunday, or now via "
+              "Actions → Check for app updates → Run workflow)._"]
     return "\n".join(lines)
 
 

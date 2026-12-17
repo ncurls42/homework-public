@@ -20,7 +20,7 @@
     "public/robots.txt": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
     "scripts/fetch_ic.py": "f63e7e7df248e4fe4e6e5e0394f84a5bd3850b929f4936c4d1a6c287d3290c69",
-    "scripts/update_app.py": "4e5399009414586e75ec36f2027be0daf963fc56f551cfb105e252a643583252",
+    "scripts/update_app.py": "35ff20d144ae12057b5126c938a5ceee854fa6990b03b87ee8ff01b6352d3414",
     "vercel.json": "308a34cc352ddb544f3cbd1f2a9adcad44fab71963364f9dc025becc9b13d85c"
   },
   "manual_files": {
