@@ -1,0 +1,37 @@
+name: Check for app updates
+
+# Once a week, look at the starter app (ncurls42/homework-public) for fixes and
+# new features, and copy over only the app's code and design. Your logins,
+# kids' data, nicknames, settings and pages are never touched.
+# If you've changed an app file yourself, nothing is overwritten: you get an
+# "App update waiting" issue instead, explaining what's new.
+# Don't want updates? Actions → Check for app updates → ⋯ → Disable workflow.
+
+on:
+  schedule:
+    - cron: "37 9 * * 0"   # Sundays 2:37 AM Denver, before the morning homework update
+  workflow_dispatch:        # lets you press "Run workflow" by hand
+
+permissions:
+  contents: write   # to save the updated app files
+  issues: write     # to leave an "App update waiting" note when needed
+
+concurrency:
+  group: saves-to-this-repo   # never at the same time as the homework update
+  cancel-in-progress: false
+
+jobs:
+  update:
+    # The starter app itself doesn't update from itself.
+    if: github.repository != 'ncurls42/homework-public'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Update the app if there's a new version
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          # Commit as the repository owner so Vercel's free plan republishes.
+          OWNER_NAME: ${{ github.repository_owner }}
+          OWNER_EMAIL: ${{ github.repository_owner_id }}+${{ github.repository_owner }}@users.noreply.github.com
+        run: python scripts/update_app.py
+
