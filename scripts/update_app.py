@@ -251,7 +251,7 @@ def issue_body(version, notes, conflicts, manual):
         lines += [f"- [`{f}`](https://github.com/{UPSTREAM_REPO}/blob/main/{f})" for f in manual]
     lines += ["", "### Made it better? 💡",
               f"If you've changed something that could help other families, Nicole would love to hear about it: "
-              f"[share your idea]({share}). Optional, and public, so no grades, names or passwords.",
+              f"[share your idea]({share}). Optional. Only what you type is shared, and grades, names and passwords are never sent automatically. Just leave them out of your note.",
               "", "_This note closes itself once you're up to date (checked every Sunday, or now via "
               "Actions → Check for app updates → Run workflow)._"]
     return "\n".join(lines)

@@ -5,7 +5,7 @@
     "AGENTS.md": "b83675904156bea213266108f834aaf0cf12761eed179c6e2c0e343262c362c8",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
     "LICENSE": "0da9abe680a832389852cb7c7d590590c0d993597cc9414b6d3f24f77c71e658",
-    "README.md": "cbf6ffa9e1e57418f63821b1828424a6b7ce2cda1e8f25abf50861c0557ed58a",
+    "README.md": "33135cdcf902d80777820f880edb85e6bec8927ad7444ee8614aea2e0ba2cddd",
     "api/sync.js": "3ff2c3d3af51b6a7cdd4baa1552bf4cefa2f22e75a8fb0cd6ee1f6ec3d4fac5f",
     "board/icons/apple-touch-icon.png": "cb3a2be4b0a139b0078c7344a7632f6bf03914c6d51c1198e456f60b5c4ab097",
     "board/icons/icon-192.png": "20ced9c4e339ab8289f188123d11ba51aa8bed64a4fcdcd19aec63b069842cd1",
@@ -20,7 +20,7 @@
     "public/robots.txt": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
     "scripts/fetch_ic.py": "f63e7e7df248e4fe4e6e5e0394f84a5bd3850b929f4936c4d1a6c287d3290c69",
-    "scripts/update_app.py": "f10780349d372c9538e3e9dd6939cb08d8e00227583c99832daed13867191cb9",
+    "scripts/update_app.py": "1a990e095ca604abbb649a1b6c07a281e5869e06d5c61d35e63000ed9b1ff11b",
     "vercel.json": "308a34cc352ddb544f3cbd1f2a9adcad44fab71963364f9dc025becc9b13d85c"
   },
   "manual_files": {
