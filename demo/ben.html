@@ -26,6 +26,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .hero{background:var(--blue);color:#fff;padding:calc(28px + env(safe-area-inset-top)) max(5vw,16px) 30px}
 .hero h1{font:700 clamp(32px,8vw,48px)/1.05 Outfit,sans-serif;margin:0 0 16px}
 .stats{display:flex;flex-wrap:wrap;gap:10px}
+.upd{margin:12px 0 0;font-size:14px;opacity:.8}
 .stat{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;flex:1 1 130px}
 .stat b{display:block;font:700 32px/1.1 Outfit,sans-serif}
 .stat.bad b{color:var(--hl)}
@@ -68,6 +69,7 @@ li.task>div:nth-child(2){flex:1}
 .grp h3{font:700 17px Outfit,sans-serif;margin:0}
 .grp .n{font:600 13px Inter,sans-serif;color:var(--late);white-space:nowrap;text-align:right}
 .grp ul{padding-left:4px}
+.donegrp{margin-top:12px}.donegrp h3{color:var(--soft)}
 .seg.four{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(min-width:520px){.seg.four{display:flex}}
 .cg{border:2px solid var(--line);border-radius:14px;margin:10px 0;overflow:hidden}
@@ -141,6 +143,16 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-off
 .hlk ul li{padding:3px 0}
 .hlk li{font-weight:600}
 @media(min-width:900px){.hlb{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}.hlk{border-top:0;padding:4px 0}}
+/* Pull down to refresh: home-screen apps on iPhone don't have Safari's own.
+   The whole page slides down and the message shows in the blue gap above it. */
+html.ptr-on{background:var(--blue)}
+html.ptr-on,html.ptr-on body{overscroll-behavior-y:none}
+.ptr{position:fixed;left:0;right:0;top:env(safe-area-inset-top);height:70px;z-index:0;display:flex;align-items:center;justify-content:center;gap:8px;color:#fff;font:600 15px Inter,sans-serif;pointer-events:none;opacity:0;transform:translateY(-35px);will-change:transform,opacity}
+html.ptr-pull body{will-change:transform}
+.ptr i{display:inline-block;font-style:normal;transition:transform .2s}
+.ptr.ready i{transform:rotate(180deg)}
+.ptr.go i{animation:spin .8s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
 </style>
 </head>
 <body>
@@ -148,7 +160,7 @@ input:focus-visible,button:focus-visible{outline:3px solid var(--hl);outline-off
 Demo with made-up kids &middot; <a href="index.html" style="color:inherit">Parent page</a> &middot;
 <a href="sam.html" style="color:inherit">Sam's phone</a> &middot; <a href="ben.html" style="color:inherit">Ben's phone</a> &middot;
 <a href="https://github.com/ncurls42/homework-public" style="color:inherit"><b>Get your own &rarr;</b></a></div>
-<header class="hero"><div class="kids" id="kids"></div><h1 id="hi">Hi!</h1><div class="stats" id="stats"></div></header>
+<header class="hero"><div class="kids" id="kids"></div><h1 id="hi">Hi!</h1><div class="stats" id="stats"></div><p class="upd" id="upd"></p></header>
 <main class="wrap">
   <section class="card hl" id="highlights" hidden></section>
   <div class="col" id="colL">
@@ -185,7 +197,8 @@ const nice = s => /[a-z]/.test(s || "") ? s : String(s || "").toLowerCase().repl
 const day0 = d => { const x = new Date(d); x.setHours(0,0,0,0); return x; };
 const today = day0(new Date());
 const dayLabel = iso => { const n = Math.round((day0(iso) - today) / 864e5);
-  return n === 0 ? "Today" : n === 1 ? "Tomorrow" : new Date(iso).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}); };
+  const md = () => { const d = new Date(iso); return ` · ${d.toLocaleDateString(undefined,{weekday:"short"})} ${d.getMonth() + 1}/${d.getDate()}`; };
+  return n === 0 ? "Today" + md() : n === 1 ? "Tomorrow" + md() : n === -1 ? "Yesterday" + md() : new Date(iso).toLocaleDateString(undefined,{weekday:"long",month:"short",day:"numeric"}); };
 const longDay = d => new Date(d + "T12:00").toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
 const tm = iso => new Date(iso).toLocaleTimeString(undefined,{hour:"numeric",minute:"2-digit"});
 const shortDay = iso => new Date(iso).toLocaleDateString(undefined,{month:"short",day:"numeric"});
@@ -237,11 +250,11 @@ const drawMissing = () => {
       : `<p class="empty"><b>All checked off.</b> Now it's on the teachers.</p>`;
   } else if (tab === "class") {
     const groups = {};
-    for (const t of k.overdue) (groups[t.course] ||= []).push(t);
+    for (const t of open) (groups[t.course] ||= []).push(t);  // checked ones live in "Turned in"
     // Lowest grade first, so the class that needs the most help is on top.
     const pctOf = c => { const m = /(\d+(?:\.\d+)?)%/.exec(gradeOf(c).grade || ""); return m ? Number(m[1]) : 999; };
     const order = Object.entries(groups).sort((a, b) => pctOf(a[0]) - pctOf(b[0]) || b[1].length - a[1].length);
-    body = `<p class="hint">Lowest grade on top. Tap a class to see what's missing, and add a note with the plan.</p>` + order.map(([c, list]) => {
+    body = !open.length ? `<p class="empty"><b>All checked off.</b> Now it's on the teachers.</p>` : `<p class="hint">Lowest grade on top. Tap a class to see what's missing, and add a note with the plan.</p>` + order.map(([c, list]) => {
       const sum = list.reduce((s, t) => s + pts(t), 0);
       const cid = "class|" + c, g = gradeOf(c);
       const m = /^([A-F][+-]?)\s*(\d+(?:\.\d+)?%)?/.exec(g.grade || "");
@@ -253,7 +266,7 @@ const drawMissing = () => {
         <ul>${list.map(t => taskLi(t, true, {noCourse: true})).join("")}</ul></div></details>`; }).join("");
   } else {
     body = turned.length ? `<p class="ask">These are checked off, but Infinite Campus still says missing. That's normal for a day or two while teachers grade. If one's still here after 3 days, ask the teacher if they got it.</p><ul>${turned.map(t => taskLi(t, true, {checked: true})).join("")}</ul>`
-      : `<p class="empty">Nothing here yet. When something gets turned in, check it off in "By date" and it moves here until the teacher grades it.</p>`;
+      : `<p class="empty">Nothing here yet. When something gets turned in, check it off and it moves here until the teacher grades it.</p>`;
   }
   if ([...k.overdue, ...k.upcoming].some(t => t.big)) body = body.replace(/(<p class="hint">[^<]*)<\/p>/, `$1 <span class="big">Big one</span> means it counts a lot toward the grade.</p>`);
   document.getElementById("missing").innerHTML =
@@ -264,9 +277,13 @@ const drawMissing = () => {
 
 const drawNext = () => {
   let lastDay = "";
-  document.getElementById("next").innerHTML = `<h2>Coming up</h2>` + (k.upcoming.length ? k.upcoming.map(t => {
-    const d = dayLabel(t.due); const head = d !== lastDay ? `<p class="day${(day0(t.due) - today) / 864e5 <= 1 ? " soon" : ""}">${esc(d)}</p>` : ""; lastDay = d;
-    return head + `<ul>${taskLi(t, false)}</ul>`; }).join("") : `<p class="empty">Nothing due in the next two weeks. Enjoy it.</p>`);
+  // Checked-off work drops into a "Done" list at the bottom, so what's left stands out.
+  const todo = k.upcoming.filter(t => !done[key(t)]), fin = k.upcoming.filter(t => done[key(t)]);
+  document.getElementById("next").innerHTML = `<h2>Coming up</h2>` + (!k.upcoming.length ? `<p class="empty">Nothing due in the next two weeks. Enjoy it.</p>`
+    : (todo.length ? todo.map(t => {
+      const d = dayLabel(t.due); const head = d !== lastDay ? `<p class="day${[0, 1].includes(Math.round((day0(t.due) - today) / 864e5)) ? " soon" : ""}">${esc(d)}</p>` : ""; lastDay = d;
+      return head + `<ul>${taskLi(t, false)}</ul>`; }).join("") : `<p class="empty"><b>All done.</b> Nothing left for the next two weeks.</p>`) +
+      (fin.length ? `<details class="grp donegrp" data-c="__done"${openGroups.__done ? " open" : ""}><summary><div><h3>Done <span class="count">${fin.length}</span></h3></div></summary><ul>${fin.map(t => taskLi(t, false)).join("")}</ul></details>` : ""));
   syncShut();
 };
 
@@ -400,6 +417,9 @@ const show = id => {
   // Bring in checkmarks and notes made on the other devices (see board/sync.js).
   if (window.HWSYNC) HWSYNC.pull(k.id, (id, d, n) => { if (k.id !== id) return; done = d; notes = n; if (!editing.size) { drawMissing(); drawNext(); } });
   const upd = new Date(k.asOf || DATA.asOf);
+  // Small "last checked" line at the top, so an old copy is easy to spot.
+  const updAgo = Math.round((today - day0(upd)) / 864e5);
+  document.getElementById("upd").textContent = `Last checked Infinite Campus ${updAgo === 0 ? "today" : updAgo === 1 ? "yesterday" : upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)}`;
   document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : ""}`;
   // Parent page only: a small link back to where this app came from.
   if (PARENT) { const a = document.createElement("a"); a.href = "https://github.com/ncurls42/homework-public"; a.textContent = "Where this app came from"; a.className = "mail"; a.target = "_blank"; a.rel = "noopener"; const m = document.createElement("a"); m.href = "https://nearlynicole.com"; m.textContent = "nearlynicole.com"; m.className = "mail"; m.target = "_blank"; m.rel = "noopener"; document.getElementById("foot").append(document.createElement("br"), a, " · Made with love by ", m); }
@@ -437,8 +457,8 @@ wrap.addEventListener("change", e => {
   const id = e.target.dataset.k; if (!id) return;
   if (e.target.checked) done[id] = Date.now(); else delete done[id];
   save();
-  if (e.target.closest("#missing")) setTimeout(drawMissing, 350);  // let the tick show, then move it
-  else e.target.closest("li").classList.toggle("done", e.target.checked);
+  e.target.closest("li").classList.toggle("done", e.target.checked);
+  setTimeout(e.target.closest("#missing") ? drawMissing : drawNext, 350);  // let the tick show, then move it
 });
 wrap.addEventListener("input", e => {
   const id = e.target.dataset.n; if (id === undefined) return;
@@ -468,7 +488,84 @@ document.getElementById("kids").addEventListener("click", e => {
   const b = e.target.closest("[data-kid]"); if (b) show(b.dataset.kid);
 });
 show(PARENT ? load("hw-kid").id : KIDS[0].id);
+// A home-screen app can sit in the phone's memory for days. When it comes back, words
+// like "Today" and "Tomorrow" would still be counted from the day it was first opened.
+// So if the date has changed, or it's been over an hour, quietly load a fresh copy.
+const openedAt = Date.now(), openedDay = today.getTime();
+const stale = () => day0(new Date()).getTime() !== openedDay || Date.now() - openedAt > 36e5;
+const freshen = () => { if (!stale() || editing.size) return;
+  const go = () => location.reload();
+  Promise.race([fetch(location.href, {cache: "reload"}), new Promise(r => setTimeout(r, 2500))]).then(go, go); };
+document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") freshen(); });
+addEventListener("pageshow", e => { if (e.persisted) freshen(); });
+setInterval(() => { if (document.visibilityState === "visible" && day0(new Date()).getTime() !== openedDay) freshen(); }, 6e4);
 }
+</script>
+<div class="ptr" id="ptr" aria-hidden="true"><i>&darr;</i><span>Pull to refresh</span></div>
+<script>
+// Pull down to refresh. Safari tabs already have this, so it only runs when the
+// page is opened from the home-screen icon (or with ?ptr in the address, for testing).
+(() => {
+  const app = navigator.standalone || matchMedia("(display-mode: standalone)").matches || /[?&]ptr\b/.test(location.search);
+  if (!app) return;
+  const root = document.documentElement, page = document.body;
+  root.classList.add("ptr-on");  // turns off the iPhone's own bounce, so it doesn't fight the pull
+  const el = document.getElementById("ptr"), icon = el.firstChild, txt = el.lastChild;
+  root.appendChild(el);  // outside the page, so it stays put while the page slides down
+  const NEED = 70;   // how far the page must come down (finger pulls about 130px)
+  const top = () => (document.scrollingElement || root).scrollTop <= 2;
+  let y0 = null, x0 = 0, pulling = false, dist = 0, busy = false, frame = 0;
+  // The page moves slower than the finger and gets "heavier" the further it goes, like the real thing.
+  const ease = d => d <= 0 ? 0 : 150 * (1 - Math.exp(-d / 200));
+  // Only "transform" and "opacity" change while pulling: the phone's graphics chip moves
+  // those without redrawing the page, so it keeps up with the finger every frame.
+  let wasReady = false;
+  const draw = () => { frame = 0;
+    page.style.transform = dist ? `translate3d(0,${dist}px,0)` : "";
+    el.style.transform = `translate3d(0,${dist / 2 - 35}px,0)`;  // message stays centred in the gap
+    el.style.opacity = Math.min(1, dist / 40);
+    const ready = dist >= NEED;
+    if (busy || ready === wasReady) return;
+    wasReady = ready;
+    el.classList.toggle("ready", ready);
+    txt.textContent = ready ? "Let go to refresh" : "Pull to refresh";
+  };
+  const set = d => { dist = d; if (!frame) frame = requestAnimationFrame(draw); };
+  const glide = on => { const t = on ? "transform .25s ease, opacity .25s ease" : "none"; page.style.transition = el.style.transition = t; };
+  const back = () => { glide(true); set(0); setTimeout(() => { glide(false); root.classList.remove("ptr-pull"); }, 260); };
+  const refresh = () => {
+    busy = true;
+    glide(true); set(NEED);
+    el.classList.remove("ready"); el.classList.add("go"); icon.innerHTML = "&#8635;"; txt.textContent = "Getting the latest...";
+    // Ask the server for a fresh copy first (skipping anything the phone saved), then reload.
+    const go = () => location.reload();
+    Promise.race([fetch(location.href, {cache: "reload"}), new Promise(r => setTimeout(r, 2500))]).then(go, go);
+  };
+  addEventListener("touchstart", e => {
+    if (busy || e.touches.length !== 1 || !top()) { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; pulling = false;
+  }, {passive: true});
+  addEventListener("touchmove", e => {
+    if (y0 === null) return;
+    const dy = e.touches[0].clientY - y0, dx = e.touches[0].clientX - x0;
+    if (!pulling) {
+      if (dy > 6 && dy > Math.abs(dx) && top()) { pulling = true; glide(false); root.classList.add("ptr-pull"); y0 += 6; }  // clearly pulling down from the top
+      else if (dy < -6 || Math.abs(dx) > 10) { y0 = null; return; }               // scrolling or swiping: leave it alone
+      else return;
+    }
+    if (e.cancelable) e.preventDefault();
+    set(ease(e.touches[0].clientY - y0));
+  }, {passive: false});
+  const end = ok => {
+    if (y0 === null) return;
+    y0 = null;
+    if (!pulling) return;
+    pulling = false;
+    if (ok && dist >= NEED) refresh(); else back();
+  };
+  addEventListener("touchend", () => end(true));
+  addEventListener("touchcancel", () => end(false));
+})();
 </script>
 </body>
 </html>
