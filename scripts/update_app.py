@@ -52,6 +52,22 @@ APP_FILES = [
     "LICENSE",
     "docs/*",
 ]
+# Never written by the updater, whatever a new version's app-version.json says: logins live
+# in GitHub secrets (this script can't see them); these files hold the family's nicknames,
+# settings, secret links, kids' info and built pages. Checkmarks and notes live in their
+# Vercel Blob store, which this script can't reach. Anything they changed themselves is
+# never overwritten either (see edited_files).
+PROTECTED = [
+    "board/names.json", "board/pause_from.txt", "board/site_path.txt", "board/sync_tokens.json",
+    "data.json", "raw/*", "site/*", "public/*/*", ".github/*", ".env*",
+]
+
+
+def is_protected(path):
+    return (path.startswith("/") or ".." in path.split("/")
+            or any(fnmatch.fnmatch(path, p) for p in PROTECTED))
+
+
 # Robots may not edit these, so changes to them need one manual step.
 MANUAL_FILES = [".github/workflows/*.yml"]
 
@@ -94,6 +110,10 @@ def make_manifest(version, note):
 
 def check_manifest():
     m = json.loads(Path(MANIFEST).read_text())
+    bad = [f for f in m["files"] if is_protected(f)]
+    if bad:
+        print("::error::These must never be sent to families' copies: " + ", ".join(bad))
+        sys.exit(1)
     stale = [f for f, h in fingerprints(APP_FILES).items() if m["files"].get(f) != h]
     stale += [f for f in m["files"] if not Path(f).exists()]
     stale += [f for f, h in fingerprints(MANUAL_FILES).items() if m["manual_files"].get(f) != h]
@@ -152,7 +172,11 @@ def update(dry_run=False):
             close_waiting_issue(dry_run)
         return
 
-    old_files, new_files = mine["files"], new["files"]
+    blocked = [f for f in new["files"] if is_protected(f)]
+    if blocked:  # a safety net: never true for a correct version file
+        print("::warning::Ignoring protected files in the new version: " + ", ".join(blocked))
+    old_files = {f: h for f, h in mine["files"].items() if not is_protected(f)}
+    new_files = {f: h for f, h in new["files"].items() if not is_protected(f)}
     changing = [f for f in new_files if old_files.get(f) != new_files[f]]
     removing = [f for f in old_files if f not in new_files]
     conflicts = edited_files(old_files, changing + removing)
@@ -171,6 +195,7 @@ def update(dry_run=False):
     # Record what was shipped. Workflow files still waiting for the manual step keep their
     # old fingerprint, and we remember how they looked when we asked.
     new_mine = dict(new)
+    new_mine["files"] = new_files
     new_mine["manual_files"] = {f: (h if f not in manual else mine.get("manual_files", {}).get(f, ""))
                                 for f, h in new.get("manual_files", {}).items()}
     if manual:
@@ -182,7 +207,8 @@ def update(dry_run=False):
     summary = [f"## Updated the app to version {new['version']} 🎉", ""]
     summary += [f"- {n['note']}" for n in notes] or ["- Small fixes."]
     summary += ["", f"Files updated: {', '.join(changing + removing) or 'none'}. "
-                "Your logins, nicknames, settings and pages were not touched."]
+                "Your login, kids' info, nicknames, settings, links and saved checkmarks "
+                "were not touched, and never will be. Neither was anything you changed yourself."]
     write_summary("\n".join(summary))
     print("\n".join(summary))
 

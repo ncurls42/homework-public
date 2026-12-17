@@ -56,8 +56,10 @@ The README has the same steps with pictures; point the parent there.
 - **Weekly updates:** `.github/workflows/update.yml` runs `scripts/update_app.py`
   on Sundays. `app-version.json` holds a SHA-256 fingerprint of every app file
   as shipped. Files whose fingerprint still matches are replaced with the
-  newest version from `ncurls42/homework-public`; data, secrets, `board/names.json`,
-  `board/pause_from.txt` and `public/<folder>/` are never touched. If the
+  newest version from `ncurls42/homework-public`. `PROTECTED` in the script
+  (names.json, pause_from.txt, site_path.txt, sync_tokens.json, data, `public/<folder>/`,
+  `.github/`) is never written, even if a version file lists it; secrets and the
+  Blob store are out of its reach. Keep it that way: the README promises it. If the
   family edited an app file that the update also changes, nothing is updated
   and an issue titled "🎁 App update waiting" explains what's new. Robots can't
   edit `.github/workflows/`, so changes there are listed in that issue as a
