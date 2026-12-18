@@ -107,6 +107,7 @@ li.task>div:nth-child(2){flex:1}
 .att span{font-size:13px;color:var(--soft)}
 .empty{color:var(--soft);padding:6px 0}.empty b{background:var(--hl);color:#0d1b2e;padding:0 4px;border-radius:3px}
 .foot{grid-column:1/-1;color:var(--soft);font-size:13px;text-align:center}
+.bk{margin-top:6px}.bk button{font:inherit;margin:4px 2px;padding:4px 10px;border-radius:999px;border:1px solid var(--line);background:none;color:inherit;cursor:pointer}
 .kids{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 16px}
 .kids:empty{display:none}
 .kids button{min-height:44px;padding:4px 16px;border-radius:99px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font:600 16px Inter,sans-serif;cursor:pointer;display:flex;gap:8px;align-items:center}
@@ -418,6 +419,24 @@ const show = id => {
   document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : ""}`;
   // Parent page only: a small link back to where this app came from.
   if (PARENT) { const a = document.createElement("a"); a.href = "https://github.com/ncurls42/homework-public"; a.textContent = "Where this app came from"; a.className = "mail"; a.target = "_blank"; a.rel = "noopener"; const m = document.createElement("a"); m.href = "https://nearlynicole.com"; m.textContent = "nearlynicole.com"; m.className = "mail"; m.target = "_blank"; m.rel = "noopener"; document.getElementById("foot").append(document.createElement("br"), a, " · Made with love by ", m); }
+  // Parent page only: put a kid's checkmarks and notes back from a daily backup.
+  if (PARENT && window.HWSYNC && HWSYNC.backups) {
+    const foot = document.getElementById("foot"), b = document.createElement("a"), box = document.createElement("div");
+    b.href = "#"; b.className = "mail"; b.textContent = `Restore ${k.name}'s checkmarks from a backup`; box.className = "bk";
+    b.onclick = e => { e.preventDefault(); box.textContent = "Looking for backups…";
+      HWSYNC.backups(k.id).then(days => {
+        box.textContent = days.length ? "Saved every day. Tap a day to put back how things were then:" : "No backups yet. The first one is saved tonight.";
+        days.slice(0, 14).forEach(({day}) => {
+          const d = new Date(day + "T12:00"), label = d.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"}), btn = document.createElement("button");
+          btn.textContent = label;
+          btn.onclick = () => { if (!confirm(`Put ${k.name}'s checkmarks and notes back to how they were on ${label}?\n\nToday's are saved first, so you can undo this.`)) return;
+            box.textContent = "Putting it back…";
+            HWSYNC.restore(k.id, day).then(() => { box.textContent = `Done. ${k.name}'s checkmarks and notes are back to ${label}.`; }, () => { box.textContent = "Sorry, that didn't work. Try again in a minute."; }); };
+          box.append(" ", btn);
+        });
+      }, () => { box.textContent = "Couldn't reach the backups. Try again in a minute."; }); };
+    foot.append(document.createElement("br"), b, box);
+  }
   balance();
 };
 

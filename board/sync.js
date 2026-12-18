@@ -73,6 +73,19 @@
       s.cb = onChange; HWSYNC.current = id;
       call(id).then(r => { apply(id, r.items); push(id); }).catch(() => {});
     },
+    // Parent page: daily backups of one kid's checkmarks and notes, newest first.
+    backups(id) {
+      return fetch("/api/backup?kid=" + encodeURIComponent(id), { headers: { "x-hw-token": TOKENS[id] }, cache: "no-store" })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status)).then(r => r.days || []);
+    },
+    // Put a day's backup back, then show it here (other devices catch up when they next open).
+    restore(id, day) {
+      const s = S(id);
+      return fetch("/api/backup", { method: "POST", cache: "no-store",
+        headers: { "x-hw-token": TOKENS[id], "content-type": "application/json" }, body: JSON.stringify({ kid: id, day }) })
+        .then(r => r.ok ? r.json() : Promise.reject(r.status))
+        .then(r => { s.pending = {}; apply(id, r.items); });
+    },
   };
   // When a phone wakes the page back up, catch up with other devices.
   document.addEventListener("visibilitychange", () => {

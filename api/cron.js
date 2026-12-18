@@ -11,11 +11,16 @@
 // Without it, this does nothing and GitHub's schedule works alone, as before.
 // If CRON_SECRET is also set, only Vercel's alarm can use this page.
 //
+// Each call also saves today's backup of the checkmarks and notes (api/_backup.js).
+// That part needs no setup.
+//
 // It never starts a second update when:
 //   - one is already waiting or running,
 //   - one finished fine in the last 3 hours (for example GitHub's schedule was on time),
 //   - the summer pause date in board/pause_from.txt has passed.
 import { readFileSync } from 'node:fs';
+import { TOKENS } from './_tokens.js';
+import { backupAll } from './_backup.js';
 
 const WORKFLOW = 'fetch.yml';
 const RECENT_HOURS = 3;
@@ -37,13 +42,14 @@ export async function GET(request) {
   if (secret && request.headers.get('authorization') !== `Bearer ${secret}`) {
     return reply({ ok: false, why: 'not allowed' }, 401);
   }
+  const backup = await backupAll(Object.keys(TOKENS));
   const token = process.env.GITHUB_TOKEN;
   const owner = process.env.VERCEL_GIT_REPO_OWNER, slug = process.env.VERCEL_GIT_REPO_SLUG;
   if (!token || !owner || !slug) {
-    return reply({ ok: true, started: false, why: 'Not set up (no GITHUB_TOKEN in Vercel). GitHub\'s own schedule still runs.' });
+    return reply({ ok: true, backup, started: false, why: 'Not set up (no GITHUB_TOKEN in Vercel). GitHub\'s own schedule still runs.' });
   }
   const paused = pausedSince();
-  if (paused) return reply({ ok: true, started: false, why: `Summer pause since ${paused}.` });
+  if (paused) return reply({ ok: true, backup, started: false, why: `Summer pause since ${paused}.` });
 
   const api = `https://api.github.com/repos/${owner}/${slug}/actions/workflows/${WORKFLOW}`;
   const headers = {
@@ -56,15 +62,15 @@ export async function GET(request) {
   const list = await fetch(`${api}/runs?per_page=10`, { headers });
   if (!list.ok) {
     console.error('GitHub said', list.status, await list.text());
-    return reply({ ok: false, why: `GitHub refused (${list.status}). The key may be wrong or expired.` }, 502);
+    return reply({ ok: false, backup, why: `GitHub refused (${list.status}). The key may be wrong or expired.` }, 502);
   }
   const runs = (await list.json()).workflow_runs || [];
   if (runs.some(r => r.status !== 'completed')) {
-    return reply({ ok: true, started: false, why: 'An update is already waiting or running.' });
+    return reply({ ok: true, backup, started: false, why: 'An update is already waiting or running.' });
   }
   const cutoff = Date.now() - RECENT_HOURS * 3600e3;
   if (runs.some(r => r.conclusion === 'success' && Date.parse(r.updated_at) > cutoff)) {
-    return reply({ ok: true, started: false, why: `Already updated in the last ${RECENT_HOURS} hours.` });
+    return reply({ ok: true, backup, started: false, why: `Already updated in the last ${RECENT_HOURS} hours.` });
   }
 
   const go = await fetch(`${api}/dispatches`, {
@@ -74,7 +80,7 @@ export async function GET(request) {
   });
   if (!go.ok) {
     console.error('GitHub said', go.status, await go.text());
-    return reply({ ok: false, why: `GitHub refused to start it (${go.status}).` }, 502);
+    return reply({ ok: false, backup, why: `GitHub refused to start it (${go.status}).` }, 502);
   }
-  return reply({ ok: true, started: true });
+  return reply({ ok: true, backup, started: true });
 }
