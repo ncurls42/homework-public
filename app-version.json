@@ -1,6 +1,6 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-18.4",
+  "version": "2026-12-19.2",
   "files": {
     "AGENTS.md": "3bbbc981b5688d1cce12a534fe8eeb1e85d99c7d4f6ebe0921996268f85a8055",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
@@ -34,7 +34,7 @@
   },
   "notes": [
     {
-      "version": "2026-12-18.4",
+      "version": "2026-12-19.2",
       "note": "Checkmarks and notes are now backed up every day (kept 60 days). If they ever go missing, tap \"Restore ... from a backup\" at the bottom of the parent page."
     },
     {
