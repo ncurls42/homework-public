@@ -1,12 +1,12 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-18.2",
+  "version": "2026-12-19",
   "files": {
     "AGENTS.md": "b83675904156bea213266108f834aaf0cf12761eed179c6e2c0e343262c362c8",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
     "LICENSE": "0da9abe680a832389852cb7c7d590590c0d993597cc9414b6d3f24f77c71e658",
-    "README.md": "1d767598a580a53698a90c90c4a06238a4ee05af9f190b315230e69eea4a3b51",
-    "api/cron.js": "84caccb3d55b6f55c34626039a76125095a51bf82d00312154dbca0cae00b734",
+    "README.md": "0db962506a2099942109e92be2dcf13b0f9b769193cb3c1e8c2d5f37224297d0",
+    "api/cron.js": "8e48cf5d51e5116653ea4760b3a278e6fd6dc530554b0df26697df7eb03727dd",
     "api/sync.js": "3ff2c3d3af51b6a7cdd4baa1552bf4cefa2f22e75a8fb0cd6ee1f6ec3d4fac5f",
     "board/icons/apple-touch-icon.png": "cb3a2be4b0a139b0078c7344a7632f6bf03914c6d51c1198e456f60b5c4ab097",
     "board/icons/icon-192.png": "20ced9c4e339ab8289f188123d11ba51aa8bed64a4fcdcd19aec63b069842cd1",
@@ -22,7 +22,7 @@
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
     "scripts/fetch_ic.py": "cd9ccce9c1cd77609784295d4930bc15b5bae48305cdbc358629f26aaa3ad6b4",
     "scripts/update_app.py": "97a6f348b70495150ebb4855d87fb93be5960f9ddc74e9e683ddea5a4b397d5e",
-    "vercel.json": "280a971e50ef54987a67d4628b14384d97fcc5d854722e0e2049aa4130f158f8"
+    "vercel.json": "98b32c8aa780415424ed8e9af72ba8fde455135a9df31219d8c0d83b269a6d7e"
   },
   "manual_files": {
     ".github/workflows/check-app-version.yml": "c2847e5196fecee7cafecb1221203bb4eaf36842f5830fb6c9e0127fbf91217b",
@@ -30,6 +30,10 @@
     ".github/workflows/update.yml": "45533979b6f933365c172705dad00ba8b0b9c93bbd5546d0839b86d64e90e09f"
   },
   "notes": [
+    {
+      "version": "2026-12-19",
+      "note": "Updates on time now start within 15 minutes of 4 AM and 5 PM Denver time, all year (uses Vercel's newer Schedules)."
+    },
     {
       "version": "2026-12-18.2",
       "note": "Pages now show a yellow warning when they haven't updated in over 30 hours, and the update won't publish if Infinite Campus sends back broken or empty data (it keeps the last good pages instead)."
