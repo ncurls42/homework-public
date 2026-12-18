@@ -1,15 +1,15 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-18.3",
+  "version": "2026-12-18.4",
   "files": {
     "AGENTS.md": "3bbbc981b5688d1cce12a534fe8eeb1e85d99c7d4f6ebe0921996268f85a8055",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
     "LICENSE": "0da9abe680a832389852cb7c7d590590c0d993597cc9414b6d3f24f77c71e658",
-    "README.md": "1d767598a580a53698a90c90c4a06238a4ee05af9f190b315230e69eea4a3b51",
+    "README.md": "0db962506a2099942109e92be2dcf13b0f9b769193cb3c1e8c2d5f37224297d0",
     "api/_backup.js": "38c00c74997e1906137e21579bf618b502e2ce619e7273b7e57187df4d307481",
     "api/_tokens.js": "c6372c57bd9f8b07d0ce154afa80e9a033d0e8b31882a11ef98307e006bb03c5",
     "api/backup.js": "a34f854b98f47483e929d9e6d15e82e9e3ce99d5282733f70e9d34b7e634c0d9",
-    "api/cron.js": "8a28ad48a04a8a98de441065a81ace0993c64a374d6575826f1704a980f3750b",
+    "api/cron.js": "65baa057817c4aeb713f2d51534bab64bce2c3907c4557e08d6295388c1d25ed",
     "api/sync.js": "756ae827b46ddf42c0612ef956cb6e9391824d31d9b338b42df24070ff68887c",
     "board/icons/apple-touch-icon.png": "cb3a2be4b0a139b0078c7344a7632f6bf03914c6d51c1198e456f60b5c4ab097",
     "board/icons/icon-192.png": "20ced9c4e339ab8289f188123d11ba51aa8bed64a4fcdcd19aec63b069842cd1",
@@ -25,7 +25,7 @@
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
     "scripts/fetch_ic.py": "cd9ccce9c1cd77609784295d4930bc15b5bae48305cdbc358629f26aaa3ad6b4",
     "scripts/update_app.py": "fa40eceb439fd406d47ab1d9c1b4ac9324c41c2355365e5e0b5f23e1089d7a46",
-    "vercel.json": "280a971e50ef54987a67d4628b14384d97fcc5d854722e0e2049aa4130f158f8"
+    "vercel.json": "98b32c8aa780415424ed8e9af72ba8fde455135a9df31219d8c0d83b269a6d7e"
   },
   "manual_files": {
     ".github/workflows/check-app-version.yml": "c2847e5196fecee7cafecb1221203bb4eaf36842f5830fb6c9e0127fbf91217b",
@@ -34,8 +34,12 @@
   },
   "notes": [
     {
-      "version": "2026-12-18.3",
+      "version": "2026-12-18.4",
       "note": "Checkmarks and notes are now backed up every day (kept 60 days). If they ever go missing, tap \"Restore ... from a backup\" at the bottom of the parent page."
+    },
+    {
+      "version": "2026-12-19",
+      "note": "Updates on time now start within 15 minutes of 4 AM and 5 PM Denver time, all year (uses Vercel's newer Schedules)."
     },
     {
       "version": "2026-12-18.2",

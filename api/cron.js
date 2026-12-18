@@ -1,7 +1,8 @@
 // The on-time alarm clock for the homework update.
 //
 // GitHub's own schedule (in .github/workflows/fetch.yml) often starts hours late.
-// So Vercel calls this page twice a day (see "crons" in vercel.json), and it asks
+// So Vercel calls this page twice a day, at about 4 AM and 5 PM Denver time
+// (see "schedules" in vercel.json; the free plan starts within 15 minutes), and it asks
 // GitHub to start "Fetch homework and grades" right away. GitHub's schedule stays
 // on as a backup.
 //
