@@ -42,16 +42,41 @@ def login(s):
     print("Signed in to Infinite Campus.")
 
 
-def get(s, path):
+def get(s, path, required=False):
+    """Ask Infinite Campus for one thing. Most extras can be missing; but if a
+    required one (assignments, grades) fails, stop instead of showing an empty
+    page that looks like "nothing missing!"."""
     r = s.get(f"{BASE}{path}", headers={"Accept": "application/json"}, timeout=60)
     if r.status_code >= 400:
+        if required:
+            die(f"Infinite Campus answered HTTP {r.status_code} for {path.split('?')[0]}. "
+                "Keeping yesterday's pages instead of showing empty ones.")
         print(f"WARN: {path} -> HTTP {r.status_code}", file=sys.stderr)
         return None
     try:
         return r.json()
     except ValueError:
+        if required:
+            die(f"Infinite Campus sent something that isn't data for {path.split('?')[0]} "
+                "(maybe a login or maintenance page). Keeping yesterday's pages.")
         print(f"WARN: {path} did not return JSON", file=sys.stderr)
         return None
+
+
+# Safety checks: stop before publishing if the data looks broken, so the pages
+# never show a false "all clear". The last good pages stay up, the run shows as
+# failed (GitHub emails you), and the pages say how old their data is.
+def check_shape(name, assignments, grades):
+    if not isinstance(assignments, list) or not isinstance(grades, list):
+        die(f"{name}: assignments or grades came back in a new shape. Infinite Campus may have changed.")
+    if assignments and not any(isinstance(a, dict) and a.get("assignmentName") and "dueDate" in a for a in assignments):
+        die(f"{name}: assignments no longer have names or due dates. Infinite Campus may have changed its format.")
+
+
+def check_not_empty(kids_raw):
+    if all(not a for _, a, _, _ in kids_raw) and any(r for *_, r in kids_raw):
+        die("Every kid has classes but zero assignments. That usually means Infinite Campus had a hiccup or changed. "
+            "(If school started in the last few days and no teacher has posted anything yet, this is normal and fixes itself.)")
 
 
 def parse_date(v):
@@ -175,15 +200,17 @@ def main():
             if info.get("email"):
                 contacts[c.get("sectionID")] = info["email"]
 
-    kids = []
+    kids, kids_raw = [], []
     for st in students:
         pid = st.get("personID")
         name = st.get("firstName") or st.get("firstname") or str(pid)
         enr = next((e for e in st.get("enrollments") or [] if e.get("enrollmentID")), {})
-        assignments = get(s, f"/campus/api/portal/assignment/listView?personID={pid}") or []
-        grades = get(s, f"/campus/resources/portal/grades?personID={pid}") or []
+        assignments = get(s, f"/campus/api/portal/assignment/listView?personID={pid}", required=True)
+        grades = get(s, f"/campus/resources/portal/grades?personID={pid}", required=True)
         roster = get(s, f"/campus/resources/portal/roster?_expand=%7BsectionPlacements-%7Bterm%7D%7D&personID={pid}") or []
         attendance = get(s, f"/campus/resources/portal/attendance/{enr.get('enrollmentID')}?courseSummary=true&personID={pid}") or []
+        check_shape(name, assignments, grades)
+        kids_raw.append((name, assignments, grades, roster))
         for label, blob in [("assignments", assignments), ("grades", grades)]:
             (RAW / f"{label}-{pid}.json").write_text(json.dumps(blob, indent=1))
 
@@ -274,6 +301,7 @@ def main():
                      "scored": scored, "grades": gl, "attendance": att})
         print(f"{name}: {len(overdue)} missing, {len(upcoming)} upcoming, {len(gl)} classes, {len(scored)} recent scores")
 
+    check_not_empty(kids_raw)
     OUT.write_text(json.dumps({
         "asOf": dt.datetime.now(dt.timezone.utc).isoformat(timespec="minutes"),
         "source": "Infinite Campus parent portal",

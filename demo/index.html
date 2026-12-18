@@ -27,6 +27,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-u
 .hero h1{font:700 clamp(32px,8vw,48px)/1.05 Outfit,sans-serif;margin:0 0 16px}
 .stats{display:flex;flex-wrap:wrap;gap:10px}
 .upd{margin:12px 0 0;font-size:14px;opacity:.8}
+.upd.old{opacity:1;display:inline-block;background:#ffe27a;color:#3d2e00;font-weight:600;padding:8px 12px;border-radius:10px}
 .stat{background:rgba(255,255,255,.14);border-radius:14px;padding:10px 14px;flex:1 1 130px}
 .stat b{display:block;font:700 32px/1.1 Outfit,sans-serif}
 .stat.bad b{color:var(--hl)}
@@ -419,7 +420,15 @@ const show = id => {
   const upd = new Date(k.asOf || DATA.asOf);
   // Small "last checked" line at the top, so an old copy is easy to spot.
   const updAgo = Math.round((today - day0(upd)) / 864e5);
-  document.getElementById("upd").textContent = `Last checked Infinite Campus ${updAgo === 0 ? "today" : updAgo === 1 ? "yesterday" : upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)}`;
+  const updDay = updAgo === 0 ? "today" : updAgo === 1 ? "yesterday" : upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"});
+  // Updates run twice a day. If the newest data is over 30 hours old, something is stuck
+  // (school site down or changed, or the robot didn't run), so say so loudly.
+  const old = Date.now() - upd > 30 * 36e5;
+  const updEl = document.getElementById("upd");
+  updEl.classList.toggle("old", old);
+  updEl.textContent = old
+    ? `⚠️ Not updated since ${updDay}, ${tm(upd)}. Things may have changed, so double-check Infinite Campus.`
+    : `Last checked Infinite Campus ${updDay}, ${tm(upd)}`;
   document.getElementById("foot").textContent = `Updated ${upd.toLocaleDateString(undefined,{weekday:"short",month:"short",day:"numeric"})}, ${tm(upd)} from Infinite Campus. ${window.HWSYNC ? (PARENT ? `Checkmarks and notes are shared with ${KIDS.length > 1 ? "the kids' phones" : "your kid's phone"}.` : "Checkmarks and notes are shared with your parent's page.") : ""}`;
   // Parent page only: a small link back to where this app came from.
   if (PARENT) { const a = document.createElement("a"); a.href = "https://github.com/ncurls42/homework-public"; a.textContent = "Where this app came from"; a.className = "mail"; a.target = "_blank"; a.rel = "noopener"; const m = document.createElement("a"); m.href = "https://nearlynicole.com"; m.textContent = "nearlynicole.com"; m.className = "mail"; m.target = "_blank"; m.rel = "noopener"; document.getElementById("foot").append(document.createElement("br"), a, " · Made with love by ", m); }

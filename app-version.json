@@ -1,17 +1,17 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-18",
+  "version": "2026-12-18.2",
   "files": {
     "AGENTS.md": "b83675904156bea213266108f834aaf0cf12761eed179c6e2c0e343262c362c8",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
     "LICENSE": "0da9abe680a832389852cb7c7d590590c0d993597cc9414b6d3f24f77c71e658",
-    "README.md": "139c34329d1785430e9b1281ac20b03304af269243db1ffdee3dfc184105b7d3",
+    "README.md": "1d767598a580a53698a90c90c4a06238a4ee05af9f190b315230e69eea4a3b51",
     "api/cron.js": "84caccb3d55b6f55c34626039a76125095a51bf82d00312154dbca0cae00b734",
     "api/sync.js": "3ff2c3d3af51b6a7cdd4baa1552bf4cefa2f22e75a8fb0cd6ee1f6ec3d4fac5f",
     "board/icons/apple-touch-icon.png": "cb3a2be4b0a139b0078c7344a7632f6bf03914c6d51c1198e456f60b5c4ab097",
     "board/icons/icon-192.png": "20ced9c4e339ab8289f188123d11ba51aa8bed64a4fcdcd19aec63b069842cd1",
     "board/icons/icon-512.png": "a0498188b667d7098114d79ea54d48c86e3f79f0cac001852197d382657b007d",
-    "board/kid.html": "655c860753f47ff2f5db6017db5ef4608bd08abc1b7928fb5c8bbabd7d43ff0c",
+    "board/kid.html": "06dbecd289c34666a780a897037d362079aa9d2c66dd407fca2ce8c78165d335",
     "board/names.example.json": "581f9cfaf752cca197b6ee2ed845f710d2281f45d527fe2bae65e631a319b432",
     "board/sync.js": "0a931113ebb46c08efb8c3cd8b0f18baf8922df7ee932ac243cecc4765bebf64",
     "docs/sample-phone.png": "154e05ca6775efe6ccfe811564c896c951b1aefa5ae42b7fe9671d3817fe3e31",
@@ -20,7 +20,7 @@
     "public/index.html": "c8c7e3703089ce621c3a65ddd67c7328596633917cffe512b0e5d16dc5d8798b",
     "public/robots.txt": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
-    "scripts/fetch_ic.py": "f63e7e7df248e4fe4e6e5e0394f84a5bd3850b929f4936c4d1a6c287d3290c69",
+    "scripts/fetch_ic.py": "cd9ccce9c1cd77609784295d4930bc15b5bae48305cdbc358629f26aaa3ad6b4",
     "scripts/update_app.py": "97a6f348b70495150ebb4855d87fb93be5960f9ddc74e9e683ddea5a4b397d5e",
     "vercel.json": "280a971e50ef54987a67d4628b14384d97fcc5d854722e0e2049aa4130f158f8"
   },
@@ -30,6 +30,10 @@
     ".github/workflows/update.yml": "45533979b6f933365c172705dad00ba8b0b9c93bbd5546d0839b86d64e90e09f"
   },
   "notes": [
+    {
+      "version": "2026-12-18.2",
+      "note": "Pages now show a yellow warning when they haven't updated in over 30 hours, and the update won't publish if Infinite Campus sends back broken or empty data (it keeps the last good pages instead)."
+    },
     {
       "version": "2026-12-18",
       "note": "Optional: updates can start on time every morning and afternoon (see README, Updates on time)."

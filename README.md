@@ -16,12 +16,15 @@ You get one page per kid for their phone, plus a parent page with everyone. Chec
 
 ---
 
+> [!WARNING]
+> **🔒 Keep your GitHub copy PRIVATE.** It stores your kids' grades, missing work and attendance. If it's public, anyone on the internet can read them. You can check any time on your copy's GitHub page under **Settings → General → Danger Zone** (it should say "This repository is currently private").
+
 ## Step 1. Press Deploy 🚀
 
 [![Deploy with Vercel](https://vercel.com/button)](https://vercel.com/new/clone?repository-url=https%3A%2F%2Fgithub.com%2Fncurls42%2Fhomework-public&project-name=homework&repository-name=homework&stores=%5B%7B%22type%22%3A%22blob%22%2C%22access%22%3A%22private%22%7D%5D)
 
 1. Press the button above and sign in to Vercel **with GitHub**.
-2. Pick a name for your copy. **Keep the repository Private** (your kids' grades will be saved there).
+2. Pick a name for your copy. **Keep the repository Private** 🔒 (your kids' grades will be saved there).
 3. When it offers to create **Blob storage**, say yes (this is where checkmarks and notes are kept).
 4. Press **Deploy** and wait for the confetti. 🎉
 
