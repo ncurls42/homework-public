@@ -11,8 +11,18 @@
       ]
     }
   ],
-  "crons": [
-    { "path": "/api/cron", "schedule": "0 11 * * *" },
-    { "path": "/api/cron", "schedule": "0 0 * * *" }
-  ]
+  "schedules": {
+    "morning-update": {
+      "schedule": "0 4 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron",
+      "requestMethod": "GET"
+    },
+    "afternoon-update": {
+      "schedule": "0 17 * * *",
+      "timezone": "America/Denver",
+      "path": "/api/cron",
+      "requestMethod": "GET"
+    }
+  }
 }
