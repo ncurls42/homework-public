@@ -6,12 +6,7 @@
 // Every call needs the header x-hw-token with that kid's token from
 // board/sync_tokens.json (the build puts it into the kid's page).
 import { get, put, BlobPreconditionFailedError } from '@vercel/blob';
-import { readFileSync } from 'node:fs';
-import { timingSafeEqual } from 'node:crypto';
-
-// The tokens file is made by the first "Fetch homework and grades" run.
-let TOKENS = {};
-try { TOKENS = JSON.parse(readFileSync(new URL('../board/sync_tokens.json', import.meta.url), 'utf8')); } catch { /* not made yet */ }
+import { allowed } from './_tokens.js';  // tokens file is made by the first update run
 const MAX_ITEMS = 1500;     // plenty: one per assignment checkmark or note
 const MAX_CHANGES = 400;    // per request
 const MAX_KEY = 400;
@@ -22,12 +17,6 @@ const reply = (obj, status = 200) => new Response(JSON.stringify(obj), {
   status,
   headers: { 'content-type': 'application/json', 'cache-control': 'no-store', 'x-robots-tag': 'noindex' },
 });
-
-function allowed(kid, token) {
-  if (typeof kid !== 'string' || !Object.hasOwn(TOKENS, kid) || typeof token !== 'string') return false;
-  const a = Buffer.from(token), b = Buffer.from(TOKENS[kid]);
-  return a.length === b.length && timingSafeEqual(a, b);
-}
 
 const path = kid => `sync/${kid}.json`;
 

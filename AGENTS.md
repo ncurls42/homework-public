@@ -49,6 +49,10 @@ The README has the same steps with pictures; point the parent there.
   changes the links.
 - `api/sync.js` (Vercel function) + `board/sync.js` share checkmarks and notes
   through a private Vercel Blob store. Each kid page only holds its own token.
+- **Backups:** `api/cron.js` (Vercel's twice-a-day alarm) also copies each kid's checkmarks
+  file to `backups/<kid>/<YYYY-MM-DD>.json` in the same private Blob store (kept 60 days;
+  `api/_backup.js`). The parent page footer has "Restore <kid>'s checkmarks from a backup"
+  (`api/backup.js`); before restoring it saves `backups/<kid>/before-restore-<time>.json`.
 - Settings: district in `fetch.yml` (`IC_BASE_URL`, `IC_APP_NAME`; BVSD is
   `https://bvsd.infinitecampus.org` and `boulder`), nicknames in
   `board/names.json` (see `board/names.example.json`), summer pause date in
