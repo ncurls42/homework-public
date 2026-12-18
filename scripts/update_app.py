@@ -42,6 +42,7 @@ APP_FILES = [
     "board/names.example.json",
     "board/icons/*",
     "api/sync.js",
+    "api/cron.js",
     "public/index.html",
     "public/robots.txt",
     "package.json",
