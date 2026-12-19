@@ -1,11 +1,11 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-19.2",
+  "version": "2026-12-19.3",
   "files": {
-    "AGENTS.md": "3bbbc981b5688d1cce12a534fe8eeb1e85d99c7d4f6ebe0921996268f85a8055",
+    "AGENTS.md": "eab04c2ed66cbd9e76dbb214f28cf0f34dab8639044d4bb60942129d69f38965",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
     "LICENSE": "0da9abe680a832389852cb7c7d590590c0d993597cc9414b6d3f24f77c71e658",
-    "README.md": "0db962506a2099942109e92be2dcf13b0f9b769193cb3c1e8c2d5f37224297d0",
+    "README.md": "24a4812900bcb46e5b62abfb5b59ca98f48a7a44f1ef06a824da9c89ef9be8c8",
     "api/_backup.js": "38c00c74997e1906137e21579bf618b502e2ce619e7273b7e57187df4d307481",
     "api/_tokens.js": "c6372c57bd9f8b07d0ce154afa80e9a033d0e8b31882a11ef98307e006bb03c5",
     "api/backup.js": "a34f854b98f47483e929d9e6d15e82e9e3ce99d5282733f70e9d34b7e634c0d9",
@@ -23,7 +23,7 @@
     "public/index.html": "c8c7e3703089ce621c3a65ddd67c7328596633917cffe512b0e5d16dc5d8798b",
     "public/robots.txt": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
-    "scripts/fetch_ic.py": "cd9ccce9c1cd77609784295d4930bc15b5bae48305cdbc358629f26aaa3ad6b4",
+    "scripts/fetch_ic.py": "d31026ef864428338bc2223911fd48ba3781a2037360c628c27b26b9062935c6",
     "scripts/update_app.py": "fa40eceb439fd406d47ab1d9c1b4ac9324c41c2355365e5e0b5f23e1089d7a46",
     "vercel.json": "98b32c8aa780415424ed8e9af72ba8fde455135a9df31219d8c0d83b269a6d7e"
   },
@@ -33,6 +33,10 @@
     ".github/workflows/update.yml": "45533979b6f933365c172705dad00ba8b0b9c93bbd5546d0839b86d64e90e09f"
   },
   "notes": [
+    {
+      "version": "2026-12-19.3",
+      "note": "If Infinite Campus has a hiccup, the update now waits and tries again (3 tries) instead of failing, and the error no longer blames your password. Optional: a watchdog that wakes your Claude if updates break (see README)."
+    },
     {
       "version": "2026-12-19.2",
       "note": "Checkmarks and notes are now backed up every day (kept 60 days). If they ever go missing, tap \"Restore ... from a backup\" at the bottom of the parent page."
