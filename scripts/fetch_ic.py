@@ -161,21 +161,87 @@ def shares(det):
     return out
 
 
+def pick_terms(grades_json, today):
+    """The terms that are on today. Between terms (a break), the one that just ended."""
+    terms = [(parse_date(t.get("startDate")), parse_date(t.get("endDate")), t)
+             for e in grades_json or [] for t in e.get("terms") or []]
+    now = [t for st, en, t in terms if not (st and en) or st.date() <= today <= en.date()]
+    if now:
+        return now
+    past = [(en, t) for st, en, t in terms if en and en.date() < today]
+    last = max((en for en, _ in past), default=None)
+    return [t for en, t in past if en == last]
+
+
 def current_grades(grades_json, today):
     out = {}
-    for enrollment in grades_json or []:
-        for term in enrollment.get("terms") or []:
-            start, end = parse_date(term.get("startDate")), parse_date(term.get("endDate"))
-            if start and end and not (start.date() <= today <= end.date()):
-                continue
-            for c in term.get("courses") or []:
-                if c.get("dropped"):
-                    continue  # class was dropped; don't show its grade
-                name = c.get("courseName")
-                g = pick_grade(c)
-                if name and (g or name not in out):
-                    out[name] = g
+    for term in pick_terms(grades_json, today):
+        for c in term.get("courses") or []:
+            if c.get("dropped"):
+                continue  # class was dropped; don't show its grade
+            name = c.get("courseName")
+            g = pick_grade(c)
+            if name and (g or name not in out):
+                out[name] = g
     return [{"course": k, "grade": v} for k, v in sorted(out.items())]
+
+
+FINALS_SHOW_DAYS = 42  # show last semester's final grades for 6 weeks after it ends
+
+
+def final_task(course):
+    """The "Final" grading task of a class (only semester-end terms have one), or None."""
+    return next((t for t in course.get("gradingTasks") or [] if "final" in (t.get("taskName") or "").lower()), None)
+
+
+def final_text(task):
+    letter, pct = task.get("score"), task.get("percent")
+    if letter in (None, "") and pct is None:
+        return None  # not posted yet
+    if letter and not str(letter)[0] in "ABCDF":
+        return {"P": "Pass", "NP": "No pass", "I": "Incomplete"}.get(str(letter), str(letter))
+    return " ".join(x for x in [str(letter or ""), pct_text(pct) if pct is not None else ""] if x)
+
+
+def closed_sections(grades_json, today):
+    """Classes whose semester is over AND whose final grade is posted: {sectionID: last day}.
+    Missing work from then can't change the grade anymore, so it leaves the to-do lists."""
+    out = {}
+    for e in grades_json or []:
+        for t in e.get("terms") or []:
+            end = parse_date(t.get("endDate"))
+            if not end or end.date() >= today:
+                continue
+            for c in t.get("courses") or []:
+                ft = final_task(c)
+                if ft and final_text(ft):
+                    out[c.get("sectionID")] = max(out.get(c.get("sectionID"), end.date()), end.date())
+    return out
+
+
+def semester_finals(grades_json, today):
+    """For a few weeks after a semester ends: each class's final grade, or its last grade if
+    the teacher hasn't posted the final yet."""
+    ended = [(parse_date(t.get("endDate")), t) for e in grades_json or [] for t in e.get("terms") or []]
+    ended = [(en, t) for en, t in ended if en and en.date() < today
+             and any(final_task(c) for c in t.get("courses") or [])]
+    if not ended:
+        return None
+    end, term = max(ended, key=lambda x: x[0])
+    if (today - end.date()).days > FINALS_SHOW_DAYS:
+        return None
+    rows = {}
+    for c in term.get("courses") or []:
+        if c.get("dropped") or not c.get("courseName"):
+            continue
+        ft = final_task(c)
+        posted = final_text(ft) if ft else None
+        last = pick_grade(c)
+        if posted or last:
+            rows[c["courseName"]] = {"course": c["courseName"], "grade": posted or last, "final": bool(posted)}
+    name = (term.get("termName") or "Last semester").split("(")[0].strip()
+    name = name.replace("Sem ", "Semester ") if name.startswith("Sem ") else name
+    return {"name": name, "ended": end.date().isoformat(), "grades": [rows[k] for k in sorted(rows)]}
 
 
 def main():
@@ -216,6 +282,8 @@ def main():
 
         dropped = {c.get("sectionID") for e in grades for t in e.get("terms") or []
                    for c in t.get("courses") or [] if c.get("dropped")}
+        closed = closed_sections(grades, today)
+        hidden = 0
         overdue, upcoming, scored = [], [], []
         soon = today + dt.timedelta(days=UPCOMING_DAYS)
         wanted = {a.get("sectionID") for a in assignments if a.get("sectionID") not in dropped
@@ -233,6 +301,9 @@ def main():
                 item["big"] = True
             has_score = a.get("score") not in (None, "")
             done = a.get("turnedIn") or has_score
+            if a.get("missing") and due and a.get("sectionID") in closed and due.date() <= closed[a["sectionID"]]:
+                hidden += 1  # last semester's work, final grade already posted
+                continue
             if a.get("missing"):
                 item["daysLate"] = (today - due.date()).days if due else None
                 overdue.append(item)
@@ -296,9 +367,13 @@ def main():
                 if st_ and en_ and st_.date() <= today <= en_.date():
                     term_end = en_.date().isoformat()
 
+        finals = semester_finals(grades, today)
+        if finals:
+            finals["hiddenMissing"] = hidden
+
         kids.append({"id": str(pid), "name": name, "grade": enr.get("grade"),
                      "termEnd": term_end, "overdue": overdue, "upcoming": upcoming,
-                     "scored": scored, "grades": gl, "attendance": att})
+                     "scored": scored, "grades": gl, "finals": finals, "attendance": att})
         print(f"{name}: {len(overdue)} missing, {len(upcoming)} upcoming, {len(gl)} classes, {len(scored)} recent scores")
 
     check_not_empty(kids_raw)
