@@ -98,7 +98,7 @@ li.task>div:nth-child(2){flex:1}
 .cls:first-of-type{border-top:0}
 .g{font:700 20px Outfit,sans-serif;white-space:nowrap;text-align:right}
 .g small{display:block;font:600 12px Inter,sans-serif;color:var(--late)}
-.g.low{color:var(--late)}.g.none{font:400 14px Inter,sans-serif;color:var(--soft)}
+.finh{font:700 17px Outfit,sans-serif;margin:22px 0 2px;padding-top:16px;border-top:2px dashed var(--line)}.g small.ok{color:#1a7f4b;font-weight:700}.g small.wait{color:var(--soft)}.g.low{color:var(--late)}.g.none{font:400 14px Inter,sans-serif;color:var(--soft)}
 .sc{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-top:1px solid var(--line)}
 .sc .g{font-size:17px}
 .att{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
@@ -289,10 +289,25 @@ const drawNext = () => {
   syncShut();
 };
 
+// Right after a semester ends: last semester's grades, each marked Final (posted by
+// the school, won't change) or Not final yet (teacher still finishing up).
+const finalsBox = top => {
+  const f = k.finals;
+  if (!f || !f.grades || !f.grades.length) return "";
+  const n = f.grades.filter(g => g.final).length;
+  return `${top ? `<h2>${esc(f.name)} final grades</h2>` : `<h3 class="finh">${esc(f.name)} final grades</h3>`}<p class="hint">${n === f.grades.length ? "All final grades are in." : `${n} of ${f.grades.length} final grades are in. The rest show the last grade until the teacher posts the final.`}` +
+    `${f.hiddenMissing ? ` ${esc(f.hiddenMissing)} missing assignment${f.hiddenMissing > 1 ? "s" : ""} from last semester ${f.hiddenMissing > 1 ? "are" : "is"} off the to-do list, since those final grades are done.` : ""}</p>` +
+    f.grades.map(g => `<div class="cls fin"><div><div class="t">${esc(nice(g.course))}</div></div>
+     <div class="g${low(g.grade) ? " low" : ""}">${esc(g.grade)}<small class="${g.final ? "ok" : "wait"}">${g.final ? "Final" : "Not final yet"}</small></div></div>`).join("");
+};
+
 const drawRest = () => {
-  document.getElementById("classes").innerHTML = `<h2>${PARENT ? "Grades" : "Your grades"}</h2>` + k.grades.map(g =>
+  // New semester with no grades yet: last semester's finals go on top, they're what matters now.
+  const fresh = k.grades.length && k.grades.every(g => !g.grade) && k.finals;
+  document.getElementById("classes").innerHTML = (fresh ? finalsBox(true) : "") + `<h${fresh ? 3 : 2}${fresh ? ' class="finh"' : ""}>${fresh ? "New semester classes" : PARENT ? "Grades" : "Your grades"}</h${fresh ? 3 : 2}>` + k.grades.map(g =>
     `<div class="cls"><div><div class="t">${esc(nice(g.course))}</div><div class="meta">${esc(g.teacher || "")}${g.room ? ` &middot; Room ${esc(g.room)}` : ""}</div><div class="meta">${mailLink(g)}</div></div>
-     <div class="g${g.grade ? (low(g.grade) ? " low" : "") : " none"}">${g.grade ? esc(g.grade) : "No grade"}${g.missing ? `<small>${esc(g.missing)} missing</small>` : ""}</div></div>`).join("");
+     <div class="g${g.grade ? (low(g.grade) ? " low" : "") : " none"}">${g.grade ? esc(g.grade) : "No grade"}${g.missing ? `<small>${esc(g.missing)} missing</small>` : ""}</div></div>`).join("")
+    + (fresh ? `<p class="hint">Grades show up here once teachers post the first scores.</p>` : finalsBox());
 
   document.getElementById("scores").innerHTML = `<h2>New scores</h2><p class="hint">Graded work due in the last 10 days.</p>` +
     (k.scored.length ? k.scored.slice(0, 10).map(s =>
