@@ -8,6 +8,7 @@ import datetime as dt
 import json
 import os
 import sys
+import time
 from pathlib import Path
 from zoneinfo import ZoneInfo
 
@@ -28,15 +29,43 @@ def die(msg):
     sys.exit(1)
 
 
+# Infinite Campus sometimes has a bad moment (HTTP 502/503/504, or no answer).
+# That's their server, not your login. So wait a bit and try again: 3 tries,
+# 2 and then 5 minutes apart, before giving up.
+RETRY_WAITS = [int(x) for x in os.environ.get("IC_RETRY_WAITS", "120,300").split(",") if x]
+SERVER_HICCUP = {429, 500, 502, 503, 504}
+
+
+def ask(s, method, url, **kw):
+    for attempt, wait in enumerate(RETRY_WAITS + [None], start=1):
+        try:
+            r = s.request(method, url, timeout=60, **kw)
+            if r.status_code not in SERVER_HICCUP:
+                return r
+            problem = f"HTTP {r.status_code}"
+        except requests.RequestException as e:
+            r, problem = None, type(e).__name__
+        if wait is None:
+            break
+        print(f"Infinite Campus hiccup ({problem}) on try {attempt}. Trying again in {wait // 60} min.")
+        time.sleep(wait)
+    if r is None:
+        die(f"Infinite Campus didn't answer after {len(RETRY_WAITS) + 1} tries ({problem}). "
+            "Their server seems to be down; your login is fine. The next update will try again.")
+    return r
+
+
 def login(s):
     if not USER or not PASSWORD:
         die("IC_USERNAME or IC_PASSWORD secret is missing. Add them in Settings > Secrets and variables > Actions (README step 2).")
-    r = s.post(
-        f"{BASE}/campus/verify.jsp",
+    r = ask(
+        s, "POST", f"{BASE}/campus/verify.jsp",
         data={"nonBrowser": "true", "username": USER, "password": PASSWORD,
               "appName": APP, "portalLoginPage": "parents"},
-        timeout=60,
     )
+    if r.status_code in SERVER_HICCUP:
+        die(f"Infinite Campus was down at sign-in (HTTP {r.status_code}, {len(RETRY_WAITS) + 1} tries). "
+            "That's their server; your login is fine. The next update will try again.")
     if r.status_code != 200 or "password-error" in r.text:
         die(f"Infinite Campus sign-in failed (HTTP {r.status_code}). Check the username, password, or app name '{APP}'.")
     print("Signed in to Infinite Campus.")
@@ -46,7 +75,7 @@ def get(s, path, required=False):
     """Ask Infinite Campus for one thing. Most extras can be missing; but if a
     required one (assignments, grades) fails, stop instead of showing an empty
     page that looks like "nothing missing!"."""
-    r = s.get(f"{BASE}{path}", headers={"Accept": "application/json"}, timeout=60)
+    r = ask(s, "GET", f"{BASE}{path}", headers={"Accept": "application/json"})
     if r.status_code >= 400:
         if required:
             die(f"Infinite Campus answered HTTP {r.status_code} for {path.split('?')[0]}. "

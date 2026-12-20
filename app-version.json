@@ -1,11 +1,11 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-19.3",
+  "version": "2026-12-19.4",
   "files": {
-    "AGENTS.md": "3bbbc981b5688d1cce12a534fe8eeb1e85d99c7d4f6ebe0921996268f85a8055",
+    "AGENTS.md": "eab04c2ed66cbd9e76dbb214f28cf0f34dab8639044d4bb60942129d69f38965",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
     "LICENSE": "0da9abe680a832389852cb7c7d590590c0d993597cc9414b6d3f24f77c71e658",
-    "README.md": "0db962506a2099942109e92be2dcf13b0f9b769193cb3c1e8c2d5f37224297d0",
+    "README.md": "24a4812900bcb46e5b62abfb5b59ca98f48a7a44f1ef06a824da9c89ef9be8c8",
     "api/_backup.js": "38c00c74997e1906137e21579bf618b502e2ce619e7273b7e57187df4d307481",
     "api/_tokens.js": "c6372c57bd9f8b07d0ce154afa80e9a033d0e8b31882a11ef98307e006bb03c5",
     "api/backup.js": "a34f854b98f47483e929d9e6d15e82e9e3ce99d5282733f70e9d34b7e634c0d9",
@@ -19,11 +19,12 @@
     "board/sync.js": "6c917430e98c2f6e7c9254b9fb233080d5ab2aca02bd768eb3649bc69f61ecbc",
     "docs/sample-phone.png": "154e05ca6775efe6ccfe811564c896c951b1aefa5ae42b7fe9671d3817fe3e31",
     "docs/steps.png": "f94f30796e5de76701313c4f6dd35069b50c9580b5f90274a2d9e817e07f3f7f",
+    "docs/watchdog.yml": "713ac7b854d083034ba727e48f0f8de29225e4cfa77150007191b4abe0a83c59",
     "package.json": "0ea5fd688732c819876bc94435506b7035a04441dc8e2a24882de8309459048b",
     "public/index.html": "c8c7e3703089ce621c3a65ddd67c7328596633917cffe512b0e5d16dc5d8798b",
     "public/robots.txt": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
-    "scripts/fetch_ic.py": "c8c3c995647023c3e2c5e73e76936dd4b9c8feba041197c04c8a654574d573a9",
+    "scripts/fetch_ic.py": "e665a9183bad86164b2e8b7b0f3824089902f57a428d749ee98c276b0f984445",
     "scripts/update_app.py": "fa40eceb439fd406d47ab1d9c1b4ac9324c41c2355365e5e0b5f23e1089d7a46",
     "vercel.json": "98b32c8aa780415424ed8e9af72ba8fde455135a9df31219d8c0d83b269a6d7e"
   },
@@ -34,8 +35,12 @@
   },
   "notes": [
     {
-      "version": "2026-12-19.3",
+      "version": "2026-12-19.4",
       "note": "New semester ready: right after a semester ends, the grades card shows each class's final grade, marked Final or Not final yet. Missing work from a class whose final grade is posted leaves the to-do list."
+    },
+    {
+      "version": "2026-12-19.3",
+      "note": "If Infinite Campus has a hiccup, the update now waits and tries again (3 tries) instead of failing, and the error no longer blames your password. Optional: a watchdog that wakes your Claude if updates break (see README)."
     },
     {
       "version": "2026-12-19.2",

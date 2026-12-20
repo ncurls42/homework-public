@@ -97,6 +97,9 @@ pull requests fails if you forget.
 
 ## When something goes wrong
 
+- **"was down at sign-in"** or **"didn't answer"** in the run log: Infinite
+  Campus's server had a bad moment (the update already retried 3 times over
+  ~7 minutes). Nothing to fix; the next update tries again.
 - **"sign-in failed"** in the run log: the secrets are wrong or have extra
   spaces. The parent re-enters them (you never see them). Their normal
   Infinite Campus parent login must work at bvsd.infinitecampus.org.
