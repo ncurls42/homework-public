@@ -1,6 +1,6 @@
 {
   "about": "Fingerprints of the app files, used by scripts/update_app.py to update family copies safely. Don't edit by hand.",
-  "version": "2026-12-19.3",
+  "version": "2026-12-19.4",
   "files": {
     "AGENTS.md": "eab04c2ed66cbd9e76dbb214f28cf0f34dab8639044d4bb60942129d69f38965",
     "CLAUDE.md": "d7163b5ef24adafbbfb330a825fcf8a4bf2c5061e11e20d8bdb4dc0a89d8a1c0",
@@ -14,7 +14,7 @@
     "board/icons/apple-touch-icon.png": "cb3a2be4b0a139b0078c7344a7632f6bf03914c6d51c1198e456f60b5c4ab097",
     "board/icons/icon-192.png": "20ced9c4e339ab8289f188123d11ba51aa8bed64a4fcdcd19aec63b069842cd1",
     "board/icons/icon-512.png": "a0498188b667d7098114d79ea54d48c86e3f79f0cac001852197d382657b007d",
-    "board/kid.html": "7389606fb9303b1253f05079faadfc440079a15ebb96512881c2991c94f0c26f",
+    "board/kid.html": "1791c3c1d59633f5a2ecf4e8f9c0c65c9406a97f676cc9b3a4f2f70dd6637936",
     "board/names.example.json": "581f9cfaf752cca197b6ee2ed845f710d2281f45d527fe2bae65e631a319b432",
     "board/sync.js": "6c917430e98c2f6e7c9254b9fb233080d5ab2aca02bd768eb3649bc69f61ecbc",
     "docs/sample-phone.png": "154e05ca6775efe6ccfe811564c896c951b1aefa5ae42b7fe9671d3817fe3e31",
@@ -24,7 +24,7 @@
     "public/index.html": "c8c7e3703089ce621c3a65ddd67c7328596633917cffe512b0e5d16dc5d8798b",
     "public/robots.txt": "331ea9090db0c9f6f597bd9840fd5b171830f6e0b3ba1cb24dfa91f0c95aedc1",
     "scripts/build_page.py": "3fb46930ccd12f4f9a0bf6c8b20485258d8cf218e0f97cd46427461e9c73d206",
-    "scripts/fetch_ic.py": "d31026ef864428338bc2223911fd48ba3781a2037360c628c27b26b9062935c6",
+    "scripts/fetch_ic.py": "e665a9183bad86164b2e8b7b0f3824089902f57a428d749ee98c276b0f984445",
     "scripts/update_app.py": "fa40eceb439fd406d47ab1d9c1b4ac9324c41c2355365e5e0b5f23e1089d7a46",
     "vercel.json": "98b32c8aa780415424ed8e9af72ba8fde455135a9df31219d8c0d83b269a6d7e"
   },
@@ -34,6 +34,10 @@
     ".github/workflows/update.yml": "45533979b6f933365c172705dad00ba8b0b9c93bbd5546d0839b86d64e90e09f"
   },
   "notes": [
+    {
+      "version": "2026-12-19.4",
+      "note": "New semester ready: right after a semester ends, the grades card shows each class's final grade, marked Final or Not final yet. Missing work from a class whose final grade is posted leaves the to-do list."
+    },
     {
       "version": "2026-12-19.3",
       "note": "If Infinite Campus has a hiccup, the update now waits and tries again (3 tries) instead of failing, and the error no longer blames your password. Optional: a watchdog that wakes your Claude if updates break (see README)."
